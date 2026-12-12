@@ -10,7 +10,8 @@ function price(i,j,week=0){
 }
 function pack(i){const [,,,,n,u]=products[i];return n<1?n*1000+' '+(u==='kg'?'g':'ml'):n+' '+(u==='u'?t('pièces','szt.'):u)}
 const nameOf=i=>products[i][countryIndex],min=i=>Math.min(...stores.map((_,j)=>price(i,j)))
-const mark='<svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h30l-4 16H7zM10 14l6-9m10 9-6-9M13 20l1 5m9-5-1 5M18 20v5"/></svg>'
+const mark='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="36" height="36"> <rect width="64" height="64" rx="14" fill="#faf8ef"/> <path d="M16 24 24 9Q25 7 28 7H39Q42 7 43 10L50 24" fill="none" stroke="#103e35" stroke-width="6" stroke-linejoin="round"/> <path fill="#103e35" d="M5 19H59Q62 19 61 23L60 27H57L52 51Q51 56 46 56H18Q13 56 12 51L7 27H4L3 23Q2 19 5 19Z"/> <path fill="#103e35" d="M16 50H48L47 63 39 59 32 63 25 59 17 63Z"/> <path fill="#faf8ef" d="M17 26H47L44 56 38 53 32 57 26 53 20 56Z"/> <path fill="#103e35" d="M23 30H41L40.5 34H23.5Z"/> <path fill="#ffca3b" d="M14 41 49 36 48 39 51 39 50 46 15 51 16 48 13 48Z"/> <path fill="none" stroke="#103e35" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" d="M26 43 31 47 39 39"/> </svg>'
+const icon=document.createElement('link'); icon.rel='icon'; icon.href='data:image/svg+xml,'+encodeURIComponent(mark);document.head.append(icon)
 document.documentElement.lang=t('fr','pl')
 document.title=t('Mon Panier Juste','Cena Koszyka')
 $('#brand').innerHTML=mark+document.title

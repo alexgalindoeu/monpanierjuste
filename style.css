@@ -69,3 +69,6 @@ form svg{width:20px}#go{border-radius:0!important;padding:14px 28px}
  #filters{gap:17px}#filters button{font-size:13px}
  .line h2{font-size:22px}.row{gap:6px}#notice{font-size:12px}
 }
+.pd-emoji{display:none}article .pd td,article .pd .pd-chart,article .pd .pd-count{border-radius:0!important}
+#brand svg{flex-shrink:0}
+@media(max-width:600px){#brand svg{height:27px}}
