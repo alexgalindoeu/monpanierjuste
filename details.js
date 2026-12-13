@@ -110,7 +110,7 @@ function detail(i, preserveScroll = false) {
     <div class="pd">
       <div class="pd-flex pd-head"><span class="pd-emoji" aria-hidden="true">${product[8]}</span>
         <div><div class="pd-title" role="heading" aria-level="2">${product[countryIndex]}</div>
-        <div class="pd-muted">${product[2] ? product[2]+' · ' : ''}${pack(i)}</div></div>
+        <div class="pd-muted">${product[2] ? product[2]+' · ' : ''}${pack(i)}</div><a style="text-decoration:underline;font-size:14px" href="${productPath(i,countryIndex)}">${t('Fiche à partager','Karta produktu')} ↗</a>${groups.filter(g=>g.ids.includes(i)).map(g=>'<br><a style="text-decoration:underline" href="'+comparisonPath(g,countryIndex)+'">'+t('Comparer les formats','Porównaj opakowania')+' →</a>').join('')}</div>
       </div>
       <div class="pd-muted">${t('Démonstration · Prix et historique simulés','Wersja demonstracyjna · Ceny i historia są symulowane')}</div>
       <table aria-label="${t('Comparatif des prix','Porównanie cen')}">

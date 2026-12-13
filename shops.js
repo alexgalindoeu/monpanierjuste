@@ -21,7 +21,7 @@ function showStores(){
   const days=t(['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],['Pon','Wt','Śr','Czw','Pt','Sob','Niedz']);
   const closed=t('Fermé','Zamknięte');
   const html=`<section class="shopzones"><style>
-    .shopzones h2{margin:0 36px 12px 0;font:700 29px Georgia}
+    .shopzones h2{margin:0 36px 12px 0;font:700 29px Archivo,sans-serif}
     .shopzones p{font-size:14px;line-height:1.45;color:#496459}
     .shopzones select{display:block;width:100%;margin:7px 0 15px;border:1px solid #76938a;border-radius:8px;padding:12px;background:#fffdf7}
     .shopzones details{border-top:1px solid #103e3536}

@@ -14,6 +14,23 @@ const shoppingBag = (() => {
       });
     } catch {}
   }
+  function reread(){
+    if(token)return
+    try{
+      const data=JSON.parse(localStorage.getItem(key)||'{}')
+      const flags=JSON.parse(localStorage.getItem(progressKey())||'[]')
+      items={};checked.clear()
+      products.forEach((_,i)=>{
+        if(Number.isInteger(data?.[i])&&data[i]>0&&data[i]<=99){
+          items[i]=data[i]
+          if(Array.isArray(flags)&&flags.includes(i))checked.add(i)
+        }
+      })
+      refresh()
+    }catch{}
+  }
+  window.addEventListener('pageshow',e=>{if(e.persisted)reread()})
+  window.addEventListener('storage',e=>{if(e.key===key||e.key===progressKey())reread()})
   const quantity = i => items[i] || 0;
   const link = () => {
     const url = new URL(location.href);
@@ -33,8 +50,9 @@ const shoppingBag = (() => {
   function change(i, delta) {
     if (!products[i] || !Number.isInteger(delta)) return;
     const amount = Math.max(0, Math.min(99, quantity(i) + delta));
+    if(delta>0){checked.delete(i);saveProgress()}
     if (amount) items[i] = amount;
-    else { delete items[i];checked.delete(i); }
+    else { delete items[i];checked.delete(i);saveProgress(); }
     if (token) {
       pending.set(String(i), amount);
       sync();
@@ -99,15 +117,47 @@ const shoppingBag = (() => {
       copied = true;
     } catch { copied = false; }
     refresh();
-    if (!copied) document.querySelector('.basket-panel input')?.select();
+    if (!copied) document.querySelector('.basket-panel input[readonly]')?.select();
   }
-  const checked=new Set()
+  const progressKey=()=>key+'-checked-'+(token||'private')
+  const checked=new Set((()=>{try{return JSON.parse(localStorage.getItem(progressKey())||'[]').filter(i=>products[i])}catch{return []}})())
+  function saveProgress(){try{localStorage.setItem(progressKey(),JSON.stringify([...checked]))}catch{}}
+  function compareTrips(ids){
+    const choices=Courses.plans(ids,stores,quantity,price)
+    const single=choices.find(x=>x.shops.length===1)
+    const pair=choices.find(x=>x.shops.length===2)
+    if(!single)return '<p>Comparaison incomplète.</p>'
+    if(!pair||pair.total>=single.total)return '<p>Un seul magasin suffit pour le meilleur total.</p>'
+    const rows=pair.shops.map(j=>{
+      const lines=pair.lines.filter(l=>l.j===j)
+      return '<h4>'+brandIcon(stores[j])+stores[j]+' · '+money(lines.reduce((sum,l)=>sum+l.cost,0))+'</h4>'+lines.map(({i,cost})=>'<div class="bag-total"><span>'+quantity(i)+' × '+[nameOf(i),products[i][2],pack(i)].filter(Boolean).join(' · ')+'</span><b>'+money(cost)+'</b></div>').join('')
+    }).join('')
+    return '<details class="trip"><summary>Deux magasins · '+money(pair.total)+'<br>Économie de '+money(single.total-pair.total)+'</summary>'+rows+'<p>Hors frais de trajet. Mêmes articles et quantités.</p></details>'
+  }
   function tick(i){
     if(checked.has(i))checked.delete(i);else checked.add(i);
+    saveProgress();
     refresh()
+  }
+  let walking=false,onlyMissing=false
+  function walk(toggleMissing=false){
+    if(toggleMissing)onlyMissing=!onlyMissing
+    else walking=!walking
+    refresh()
+    document.querySelector('dialog').scrollTop=0
+  }
+  function aisles(ids){
+    const done=ids.filter(i=>checked.has(i)).length
+    const sections=cats.slice(1).map((cat,k)=>{
+      const rows=ids.filter(i=>products[i][3]===k&&(!onlyMissing||!checked.has(i)))
+      if(!rows.length)return ''
+      return '<h3>'+cat+'</h3>'+rows.map(i=>`<label class="walk-item"><input type="checkbox" data-focus="tick${i}" onchange="shoppingBag.tick(${i})" ${checked.has(i)?'checked':''}><span>${nameOf(i)}<small>${[products[i][2],pack(i)].filter(Boolean).join(' · ')}</small></span><b>× ${quantity(i)}</b></label>`).join('')
+    }).join('')
+    return `<div class="walk"><h2>En magasin</h2><p role="status">${done===ids.length?'Tout est dans le panier !':done+' sur '+ids.length+' références dans le panier'}</p><progress value="${done}" max="${ids.length}"></progress><div class="walk-actions"><button onclick="shoppingBag.walk()">Ma liste</button><button onclick="shoppingBag.walk(true)">${onlyMissing?'Tout afficher':'Masquer les articles cochés'}</button></div>${sections}</div>`
   }
   function content() {
     const ids = Object.keys(items).map(Number).sort((a,b)=>products[a][3]-products[b][3]||nameOf(a).localeCompare(nameOf(b)));
+    if(walking&&ids.length)return aisles(ids)
     const totals = stores.map((store, j) => ({
       store, cost: ids.reduce((sum,i) => sum + price(i,j)*quantity(i), 0)
     })).sort((a,b) => a.cost - b.cost);
@@ -120,15 +170,17 @@ const shoppingBag = (() => {
     }).join('');
     const onlyLocal=preview?t("Aperçu · Liste enregistrée sur cet appareil.","Podgląd · Lista zapisana na tym urządzeniu."):"";
     return `<h2>${t('Ma liste de courses','Moja lista zakupów')}</h2>
-      ${ids.length ? `<p>${ids.filter(i=>checked.has(i)).length} / ${ids.length} · ${t("Articles cochés sur cet appareil","Zaznaczone na tym urządzeniu")}</p>`+lines + '<h3>'+t('Total par enseigne','Suma w każdym sklepie')+'</h3>' +
+      ${ids.length ? `<button class="walk-start" onclick="shoppingBag.walk()">En magasin · par rayon →</button><p>${ids.filter(i=>checked.has(i)).length} / ${ids.length} · ${t("Articles cochés sur cet appareil","Zaznaczone na tym urządzeniu")}</p>`+lines + '<h3>'+t('Total par enseigne','Suma w każdym sklepie')+'</h3>' +
         totals.map(({store,cost},j)=>`<div class="bag-total ${j===0?'bag-best':''}"><span>${store}</span><b>${money(cost)}</b></div>`).join('')
         : '<p>'+t('Votre liste est vide. Ajoutez des produits du catalogue.','Lista jest pusta. Dodaj produkty z katalogu.')+'</p>'}
+      ${ids.length?compareTrips(ids):""}<p class="bag-sub">Simulation · prix fictifs</p>
       <p class="bag-sub" role="status">${onlyLocal || status || (token ? t('Toute personne ayant le lien peut modifier cette liste sur ce serveur local.', 'Każdy z linkiem może edytować listę na tym lokalnym serwerze.') : t('Liste privée sur cet appareil. Le partage crée une copie modifiable sur le serveur local.', 'Prywatna lista na tym urządzeniu. Udostępnienie tworzy edytowalną kopię na serwerze lokalnym.'))}</p>
       ${token && !status ? `<input readonly aria-label="URL" value="${link()}" onclick="this.select()">` : ''}
       <button ${preview?"hidden":""} class="bag-share" onclick="shoppingBag.share()" ${status?'disabled':''}>${token ? (copied ? t('Lien copié ✓','Skopiowano link ✓') : t('Copier le lien','Kopiuj link')) : t('Partager ma liste','Udostępnij listę')}</button>
       ${token ? `<a href="${location.pathname}">${t('Revenir à ma liste privée','Wróć do prywatnej listy')}</a>` : ''}`;
   }
   function show() {
+    walking=false
     modal(`<style>
       article .basket-panel{color:#103e35;text-align:left;font-size:15px}
       .basket-panel .bag-row,.basket-panel .bag-total{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #103e3520}
@@ -143,7 +195,7 @@ const shoppingBag = (() => {
   }
   setInterval(() => { if (!document.hidden) sync(); }, 3000);
   if (token) sync();
-  return {quantity,change,show,share,tick};
+  return {quantity,change,show,share,tick,walk};
 })();
 function showBag() { shoppingBag.show(); }
 function quantity(i) { return shoppingBag.quantity(i); }
