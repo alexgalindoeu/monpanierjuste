@@ -53,3 +53,14 @@ header #tools{margin-left:auto}
  .kt-empty{white-space:normal;overflow-wrap:anywhere;padding:30px 12px}
  .site-grid{grid-template-columns:1fr}
 }
+@media(max-width:850px){
+ html body>header #find{display:none}
+ html body>header #brand{font-size:16px;flex-shrink:1;min-width:0}
+ html body>header #tools{gap:4px}
+ html body>header #zone{padding:6px;font-size:12px}
+ html body>header #bag{padding:6px;font-size:12px}
+ html body>header #menu{display:block}
+ html body .site-grid{grid-template-columns:1fr}
+ html body .line{display:flex;flex-wrap:wrap}
+ html body .line #views{order:4;flex-basis:100%}
+}
