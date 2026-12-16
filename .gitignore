@@ -1,0 +1,15 @@
+.listas/
+
+dist/
+*.json
+.listas/
+
+# Precios leídos de las cadenas: solo en local, nunca en el repositorio
+lector/datos/
+*.log
+!ilustraciones/mapa.json
+!katalog/katalog.json
+!katalog/off.json
+!zonas/
+!zonas/zonas.json
+.claude/

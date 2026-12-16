@@ -1,0 +1,78 @@
+// Pruebas del buscador de productos (recherche.js + buscador.mjs): node test-buscador.mjs
+// El motor se prueba con un índice de mentira (el catálogo real puede estar vacío); el índice real solo se comprueba si hay productos.
+import assert from 'node:assert/strict'
+import {createRequire} from 'node:module'
+import {indiceBuscador,paginaBuscador} from './buscador.mjs'
+import {KATALOG,RUTA} from './katalog.mjs'
+const S=createRequire(import.meta.url)('./recherche.js')
+let n=0;const t=(titulo,fn)=>{fn();n++;console.log('ok',titulo)}
+
+// Índice de mentira con la misma forma que recherche/index.txt.
+const precios=(...l)=>l.map(([c,g])=>g*16+c).sort((a,b)=>a-b)
+const d={fecha:'2026-12-14',c:['Enseigne A','Enseigne B','Enseigne C'],l:['','',''],
+ k:[['cremerie-oeufs',['lait','beurre']],['epicerie',['cafe']]],
+ n:['Lait demi-écrémé 1 l','Lait entier bio 1 l','Beurre doux 250 g','Café en grains 1 kg','Café moulu 250 g','Crème fraîche épaisse'],
+ t:['','','','','',''],kk:[0,0,1,32,32,0],r:['a1','a2','b1','c1','c2','=creme-fraiche-x'],
+ p:[precios([0,99],[1,105],[2,110]),precios([1,149]),precios([0,229],[2,239]),precios([0,1199],[1,1299]),precios([2,349]),precios([0,189])]}
+const eng=S.silnik(d)
+const nombres=(q,f=0)=>eng.szukaj(q,f).map(i=>d.n[i])
+
+t('normalización francesa',()=>{
+ assert.equal(S.norm('Crème Brûlée ŒUFS Ça'),'creme brulee oeufs ca')
+ assert.deepEqual(S.tokeny('Lait 1 l demi-écrémé'),['lait','1','l','demi','ecreme','1l'])
+})
+t('sin acentos y mayúsculas: cafe = CAFÉ',()=>{
+ assert.deepEqual(eng.szukaj('cafe'),eng.szukaj('CAFÉ'))
+ assert.equal(eng.szukaj('cafe').length,2)
+})
+t('varias palabras: AND y prefijos',()=>{
+ assert.deepEqual(nombres('cafe grain'),['Café en grains 1 kg'])
+ assert.deepEqual(nombres('lait bio'),['Lait entier bio 1 l'])
+})
+t('ranking: más enseignes primero a igualdad de coincidencia',()=>{
+ assert.equal(nombres('lait')[0],'Lait demi-écrémé 1 l')
+})
+t('filtro por enseigne (máscara)',()=>{
+ assert.deepEqual(nombres('lait',1<<0),['Lait demi-écrémé 1 l'])
+ assert.deepEqual(nombres('cafe',1<<2),['Café moulu 250 g'])
+})
+t('precio mínimo, con y sin filtro',()=>{
+ assert.equal(eng.cena(0,0),99)
+ assert.equal(eng.cena(0,1<<2),110)
+})
+t('plural: «beurres» encuentra «Beurre» (recorte de final)',()=>{assert.deepEqual(nombres('beurres'),['Beurre doux 250 g'])})
+t('consulta sin resultados y consulta vacía',()=>{
+ assert.deepEqual(eng.szukaj('qqqzzzxx'),[])
+ assert.deepEqual(eng.szukaj('  %% '),[])
+})
+t('rutas de ficha',()=>{
+ assert.equal(S.sciezka(d,0),'produits/cremerie-oeufs/lait/lait-demi-ecreme-1-l-a1/')
+ assert.equal(S.sciezka(d,3),'produits/epicerie/cafe/cafe-en-grains-1-kg-c1/')
+ assert.equal(S.sciezka(d,5),'produits/cremerie-oeufs/lait/creme-fraiche-x/')
+})
+t('formato de precio y plural',()=>{
+ assert.equal(S.zl(1234),'12,34 €')
+ assert.equal(S.liczba(0,'produit','produits'),'produit')
+ assert.equal(S.liczba(2,'produit','produits'),'produits')
+})
+
+// Índice real generado desde katalog/katalog.json.
+const ib=indiceBuscador()
+const real=JSON.parse(ib.indeks)
+t('índice real: la ruta reconstruida coincide con la ficha',()=>{
+ const total=KATALOG?KATALOG.productos.length:0
+ assert.equal((real.n||[]).length,total)
+ const reales=new Set([...RUTA.values()])
+ for(let i=0;i<total;i++){const r=S.sciezka(real,i);assert.ok(reales.has(r),r)}
+})
+t('página registrada con los campos esperados',()=>{
+ const p=paginaBuscador()
+ assert.equal(p.path,'recherche/');assert.equal(p.section,'recherche');assert.equal(p.realne,true)
+ assert.ok(p.title&&p.description&&p.html.includes('role="combobox"'))
+ assert.ok(p.html.includes('recherche/index.txt')&&p.html.includes('recherche/photos.txt'))
+})
+t('tamaño del índice razonable',()=>{
+ console.log('  index.txt',ib.indeks.length,'photos.txt',ib.fotos.length)
+ assert.ok(ib.indeks.length<4e6) // ~40 000 productos: ~3 MB sin comprimir; se carga solo al buscar
+})
+console.log(n,'pruebas')

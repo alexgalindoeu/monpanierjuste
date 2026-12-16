@@ -1,9 +1,9 @@
-# Iconos de Cena Koszyka
+# Iconos de On achète quoi ?
 
 ## Qué hay
 
-- **26 iconos de apartados y categorías** (`<nombre>.svg`), todos generados por `generar-iconos.mjs`.
-  - Apartados: `porownywarka`, `sklepy`, `ceny`, `jak-to-dziala`, `pytania`, `koszyk`, `lista-zakupow`, `promocje`, `obnizki`, `niedziele-handlowe`, `ulubione`.
+- **25 iconos de apartados y categorías** (`<nombre>.svg`), todos generados por `generar-iconos.mjs`. Los nombres de archivo siguen en polaco (son internos); la etiqueta francesa de cada uno está en `ICONOS`.
+  - Apartados: `porownywarka`, `sklepy`, `ceny`, `jak-to-dziala`, `pytania`, `koszyk`, `lista-zakupow`, `promocje`, `obnizki`, `ulubione`.
   - Categorías: `owoce-i-warzywa`, `nabial-jaja-sery`, `mieso-i-wedliny`, `ryby`, `pieczywo`, `spizarnia`, `napoje`, `kawa-herbata`, `slodycze-i-przekaski`, `mrozonki`, `chemia-dom`, `higiena`, `dla-dzieci`, `dla-zwierzat`, `alkohole`.
 - **Iconos de la aplicación**: `icono-192.png`, `icono-512.png`, `icono-maskable-512.png` (con margen de seguridad sobre verde) y `apple-touch-icon.png` (180 px). Salen de `../favicon.svg`. Son los mismos cuatro archivos y tamaños que usa la carpeta de iconos de Mapafiscal.
 - `vista-previa.html`: hoja de revisión con todos los iconos (a 24 px, 48 px y dentro de una pastilla de 18 px), la versión sobre fondo verde, los iconos de la aplicación y los logos de `../brands/`, sobre marfil. Usa rutas relativas (`../brands/`, `../fonts/`): ábrela servida desde la raíz del proyecto, por ejemplo con `python -m http.server` en la raíz y la dirección `/iconos/vista-previa.html`.
@@ -34,7 +34,7 @@ node iconos/generar-iconos.mjs --png    # además, los PNG de la aplicación (ne
 - Repite el paso con `--png` si cambia `favicon.svg`.
 - La vista previa vuelve a leer `../brands/` cada vez, así que también se regenera al añadir logos.
 
-## Integración (pendiente, la hace la sesión principal)
+## Publicación
 
-- `build.mjs` y `server.mjs` solo sirven los archivos de su lista: hay que añadir `iconos/*.svg` (y los PNG si se enlazan desde el manifest o con `<link rel="apple-touch-icon">`).
-- `vista-previa.html` y `generar-iconos.mjs` son herramientas internas. No hace falta publicarlos.
+- `build.mjs` copia a `dist/iconos/` todos los `.svg` y `.png` de esta carpeta; `server.mjs` los sirve en la vista previa.
+- `vista-previa.html` y `generar-iconos.mjs` son herramientas internas.

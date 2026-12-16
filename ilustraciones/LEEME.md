@@ -1,14 +1,13 @@
 # Ilustraciones de productos
 
-Dibujos genéricos propios de Cena Koszyka para los productos de la web polaca. No son fotos ni reproducen envases de marcas: son envases tipo (cartón, botella, bolsa, lata) o el alimento en sí, con un símbolo del contenido cuando hace falta distinguirlos (gota en la leche, naranja en el zumo, pez en la lata de atún).
+Dibujos genéricos propios para los productos de la web (heredados del comparador polaco; los nombres de archivo siguen en polaco, son internos). No son fotos ni reproducen envases de marcas: son envases tipo (cartón, botella, bolsa, lata) o el alimento en sí, con un símbolo del contenido cuando hace falta distinguirlos (gota en la leche, naranja en el zumo, pez en la lata de atún).
 
 ## Qué hay
 
-- **32 tipos de `BASICS`** (`sections-data.mjs`): un archivo por slug, por ejemplo `mleko-1-5.svg`, `kawa-mielona.svg`.
-- **8 productos de demostración sin tipo propio** (`data.js`): `ogorek`, `awokado`, `pomarancze`, `brokul`, `kapsulki-do-prania`, `mydlo-w-plynie`, `worki-na-smieci`, `gabki-kuchenne`.
+- **40 dibujos de producto**, por ejemplo `mleko-1-5.svg` (lait demi-écrémé) o `kawa-mielona.svg` (café moulu).
 - **6 de reserva**: una por categoría (`kategoria-owoce-i-warzywa`, `kategoria-nabial-i-jaja`, `kategoria-spizarnia`, `kategoria-napoje`, `kategoria-dom`) y una general (`kategoria-inne`, bolsa de la compra).
-- `mapa.json`: asigna cada slug de tipo (`typy`), cada clave de demostración `demo-NNN` (`produkty`) y cada categoría (`kategorie`) a su archivo, más `domyslna`. Orden de búsqueda recomendado: `produkty[key]` → `typy[slug]` → `kategorie[nombre]` → `domyslna`.
-- `vista-previa.html`: cuadrícula con todas sobre el marfil de la web, con el nombre polaco y las claves que usan cada dibujo. Se abre directamente en el navegador.
+- `mapa.json`: asigna cada slug de tipo (`typy`), cada producto (`produkty`) y cada categoría (`kategorie`) a su archivo, más `domyslna`. Ahora está vacío salvo `domyslna`. Orden de búsqueda recomendado: `produkty[key]` → `typy[slug]` → `kategorie[nombre]` → `domyslna`.
+- `vista-previa.html`: cuadrícula con todas sobre el marfil de la web, con el nombre francés de cada dibujo. Se abre directamente en el navegador.
 
 ## Criterios de estilo
 
@@ -24,9 +23,9 @@ Dibujos genéricos propios de Cena Koszyka para los productos de la web polaca. 
 
 ## Cómo añadir una nueva
 
-1. Copia el SVG más parecido (por ejemplo `sok-jablkowy.svg` para otro zumo) y renómbralo con el slug del tipo o producto, en minúsculas, sin tildes ni `ł`/`ż` (`ł`→`l`, `ż`/`ź`→`z`…).
+1. Copia el SVG más parecido (por ejemplo `sok-jablkowy.svg` para otro zumo) y renómbralo con el slug del tipo o producto, en minúsculas, sin acentos ni ligaduras (`é`→`e`, `œ`→`oe`…).
 2. Conserva la etiqueta `<svg …>` tal cual y cambia solo el interior: formas con `fill` de la paleta, sin `stroke-width` propio.
-3. Añádela a `mapa.json` (en `typy` si es un tipo de `BASICS`, en `produkty` con su clave `demo-NNN` o la clave definitiva del producto).
+3. Añádela a `mapa.json` (en `typy` si es un tipo de `BASICS`, en `produkty` con la clave del producto).
 4. Añade una `<figure>` en `vista-previa.html`, ábrela y comprueba el dibujo a 64 px: si a ese tamaño no se reconoce, simplifica (menos piezas, símbolo más grande).
 
 ## Uso en la web
