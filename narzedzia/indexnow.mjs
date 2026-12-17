@@ -6,7 +6,7 @@
 // Requisito previo (a mano, el día del lanzamiento):
 //   1. Inventar una clave de 32 caracteres hexadecimales (p. ej. node -e "console.log(require('crypto').randomBytes(16).toString('hex'))").
 //   2. Crear en la raíz del proyecto el fichero <clave>.txt con la propia clave como contenido.
-//      build.mjs lo copia a dist/ y IndexNow lo comprueba en https://onachetquoi.fr/<clave>.txt.
+//      build.mjs lo copia a dist/ y IndexNow lo comprueba en https://onachetequoi.fr/<clave>.txt.
 //   3. Generar y publicar el sitio (node build.mjs) y, después:
 //
 //   node narzedzia/indexnow.mjs --todas --seco                 lista todas las URLs de dist/sitemaps (no envía)

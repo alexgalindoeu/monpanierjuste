@@ -69,22 +69,42 @@ function zrodla() {
   return `<p class="note kt-src">Prix au ${data(D.fecha)}. Les prix sont indicatifs et peuvent varier selon le magasin et la ville. Le même produit est reconnu d’une enseigne à l’autre grâce à son code-barres (EAN).</p>`
 }
 
-function tabela(lista, home) {
+const idLista = p => RUTA.get(p).split('/').at(-2)
+const nombreLista = p => `${p[0]}${p[1] && !p[0].includes(p[1]) ? ' ' + p[1] : ''}`
+// «+ Lista» del catálogo; katalog.js lo convierte en «− N +» cuando el producto ya está en la lista.
+const botonLista = p => `<span class="kt-q" data-id="${esc(idLista(p))}" data-n="${esc(nombreLista(p))}"><button type="button" class="lst-add kt-add" data-dodaj data-id="${esc(idLista(p))}" data-n="${esc(nombreLista(p))}" aria-pressed="false" aria-label="Ajouter à la liste : ${esc(nombreLista(p))}">Liste</button></span>`
+const skrypty = home => `<script defer src="${home}liste.js"></script><script defer src="${home}katalog.js"></script>`
+const slugSieci = n => n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/g, '')
+
+// Ordenar y filtrar (katalog.js): barra encima de la tabla. Los parámetros van en la URL (?sort=, porown=, min=, max=, bez=).
+function filtry(uzyte, home) {
+  return `<form class="kt-filtry" data-kt-filtry aria-label="Tri et filtres">
+    <label class="kt-f"><span>Trier par</span><select name="sort"><option value="">Par défaut</option><option value="zl">Économie (€)</option><option value="pct">Économie (%)</option><option value="jedn">Prix unitaire</option></select></label>
+    <label class="kt-f kt-f-chk"><input type="checkbox" name="porown"><span>Produits comparables uniquement</span></label>
+    <fieldset class="kt-f kt-f-cena"><legend>Prix (€)</legend><input type="number" name="min" inputmode="decimal" min="0" step="0.01" placeholder="min" aria-label="Prix minimum (€)"><span aria-hidden="true">–</span><input type="number" name="max" inputmode="decimal" min="0" step="0.01" placeholder="max" aria-label="Prix maximum (€)"></fieldset>
+    <details class="kt-f kt-f-bez"><summary>Exclure des enseignes</summary><div class="kt-bez">${uzyte.map(k => `<label><input type="checkbox" name="bez" value="${slugSieci(D.cadenas[k].n)}" data-k="${k}"><span>${brandIcon(D.cadenas[k].n, home)}${esc(D.cadenas[k].n)}</span></label>`).join('')}</div></details>
+    <button type="button" class="kt-f-reset" data-reset hidden>Réinitialiser les filtres</button>
+    <p class="kt-f-st" role="status" aria-live="polite"></p>
+  </form>`
+}
+
+function tabela(lista, home, conFiltros = false) {
   const uzyte = [...new Set(lista.flatMap(p => Object.keys(p[5]).map(Number)))].sort((a, b) => a - b)
   const wiersze = lista.map(p => {
     const ceny = Object.entries(p[5]).map(([k, v]) => [+k, v])
     const min = Math.min(...ceny.map(([, v]) => v[0]))
-    return `<tr><th scope="row" class="kt-has-img"><div class="kt-thc">${miniatura(p, home)}<a href="${home}${RUTA.get(p)}">${esc(p[0])}</a>${p[1] ? `<small>${esc(p[1])}</small>` : ''}</div></th>${uzyte.map(k => {
+    // data-p: «cadena:precio:precio por unidad» de cada cadena; katalog.js ordena y filtra con ello sin volver a leer el DOM.
+    // Los productos «do weryfikacji» no llevan data-p: katalog.js no los ordena por ahorro ni por precio por unidad.
+    const dp = conFiltros && !p[10] ? ` data-p="${ceny.map(([k, v]) => `${k}:${v[0]}:${p[4] ? v[1] || 0 : 0}`).join(',')}" data-u="${p[4] || ''}"` : ''
+    return `<tr${dp}><th scope="row" class="kt-has-img"><div class="kt-thc kt-thc2">${miniatura(p, home)}<div class="kt-nm"><a href="${home}${RUTA.get(p)}" title="${esc(nombreLista(p))}">${esc(p[0])}</a>${p[1] ? `<small>${esc(p[1])}</small>` : ''}</div>${botonLista(p)}</div></th>${uzyte.map(k => {
       const v = p[5][k]
-      if (!v) return '<td class="kt-no">–</td>'
-      const naj = ceny.length > 1 && v[0] === min
-      return `<td data-s="${esc(D.cadenas[k].n)}"${naj ? ' class="kt-best"' : ''}>${v[2] && v[2] > v[0] ? `<s>${eur(v[2])}</s>` : ''}${eur(v[0])}${v[1] && p[4] ? `<small>${eur(v[1])}/${JEDN[p[4]] || p[4]}</small>` : ''}</td>`
+      if (!v) return `<td class="kt-no" data-k="${k}">–</td>`
+      const naj = ceny.length > 1 && v[0] === min && !p[10]
+      return `<td data-k="${k}" data-s="${esc(D.cadenas[k].n)}"${naj ? ' class="kt-best"' : ''}>${v[2] && v[2] > v[0] ? `<s>${eur(v[2])}</s>` : ''}${eur(v[0])}${v[1] && p[4] ? `<small>${eur(v[1])}/${JEDN[p[4]] || p[4]}</small>` : ''}</td>`
     }).join('')}</tr>`
   }).join('')
-  return `<div class="kt-wrap"><table class="kt"><thead><tr><th scope="col">Produit</th>${uzyte.map(k => `<th scope="col">${brandIcon(D.cadenas[k].n, home)}<span>${esc(D.cadenas[k].n)}</span></th>`).join('')}</tr></thead><tbody>${wiersze}</tbody></table></div>`
+  return `${conFiltros ? filtry(uzyte, home) : ''}<div class="kt-wrap"><table class="kt"${conFiltros ? ' data-kt' : ''}><thead><tr><th scope="col" class="kt-th-prod">Produit</th>${uzyte.map(k => `<th scope="col" data-k="${k}">${brandIcon(D.cadenas[k].n, home)}<span>${esc(D.cadenas[k].n)}</span></th>`).join('')}</tr></thead><tbody>${wiersze}</tbody></table></div>`
 }
-
-// Ficha de cada producto: produits/<categoria>/<subcategoria>/<nombre>-<id>/ (el id no cambia entre publicaciones).
 const slugify = s => s.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const RUTA = new Map()
 if (D) {
@@ -127,7 +147,7 @@ function strony() {
     const top = lista.filter(p => Object.keys(p[5]).length > 1).sort(porzadek).slice(0, 25)
     out.push({ path: `produits/${c.s}/`, title: `${c.n} : prix en supermarché`, section: 'produits', realne: true, crumbs: [['Catalogue', 'produits/']],
       description: `${c.n} : ${liczba(lista.length, 'produit', 'produits')} avec leur prix en supermarché.`,
-      html: `<h1 class="kt-h1">${ikona(home, c.s, 40)}${esc(c.n)}</h1>${tiraLogos(home)}<p class="lede">${liczba(lista.length, 'produit', 'produits')} dans ${liczba(c.subs.length, 'sous-catégorie', 'sous-catégories')}.</p>
+      head: skrypty(home), html: `<h1 class="kt-h1">${ikona(home, c.s, 40)}${esc(c.n)}</h1>${tiraLogos(home)}<p class="lede">${liczba(lista.length, 'produit', 'produits')} dans ${liczba(c.subs.length, 'sous-catégorie', 'sous-catégories')}.</p>
       <div class="kt-subs">${c.subs.map((s, j) => `<a href="${home}produits/${c.s}/${s.s}/"><span>${esc(s.n)}</span><small>${wSub[j].length}</small></a>`).join('')}</div>
       ${top.length ? `<h2>Dans plusieurs enseignes</h2>${tabela(top, home)}` : ''}${zrodla()}` })
 
@@ -137,8 +157,8 @@ function strony() {
       const n = l.filter(p => Object.keys(p[5]).length > 1).length
       out.push({ path: `produits/${c.s}/${s.s}/`, title: `${s.n}${D.cats.some(o => o !== c && o.subs.some(x => x.n === s.n)) ? ` (${c.n.toLowerCase()})` : ''} : comparaison des prix`, section: 'produits', realne: true, crumbs: [['Catalogue', 'produits/'], [c.n, `produits/${c.s}/`]],
         description: `${s.n} : ${liczba(l.length, 'produit', 'produits')} avec leur prix en supermarché.`,
-        html: `<h1 class="kt-h1">${ikona(home, c.s, 40)}${esc(s.n)}</h1><p class="lede">${liczba(l.length, 'produit', 'produits')}${n ? `, dont ${n} dans plus d’une enseigne (en haut de la liste). Le prix le plus bas est mis en évidence.` : '.'}</p>
-        ${tabela(l, home)}
+        head: skrypty(home), html: `<h1 class="kt-h1">${ikona(home, c.s, 40)}${esc(s.n)}</h1><p class="lede">${liczba(l.length, 'produit', 'produits')}${n ? `, dont ${n} dans plus d’une enseigne (en haut de la liste). Le prix le plus bas est mis en évidence.` : '.'}</p>
+        ${tabela(l, home, l.length >= 8)}
         <p class="pill-links">${c.subs.filter(x => x !== s).map(x => `<a href="${home}produits/${c.s}/${x.s}/">${esc(x.n)}</a>`).join('')}</p>${zrodla()}` })
     })
   })

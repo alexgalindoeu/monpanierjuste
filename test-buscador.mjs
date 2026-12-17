@@ -76,3 +76,16 @@ t('tamaño del índice razonable',()=>{
  assert.ok(ib.indeks.length<4e6) // ~40 000 productos: ~3 MB sin comprimir; se carga solo al buscar
 })
 console.log(n,'pruebas')
+
+const liste = createRequire(import.meta.url)('./liste.js')
+t('partage des articles libres et des quantités', () => {
+  const contenu = [{id:'libre_Cr%C3%A8me%20fra%C3%AEche',n:'Crème fraîche',q:2}]
+  assert.deepEqual(liste.dekodujLink('#'+liste.kodujLink(contenu)),contenu)
+  assert.deepEqual(liste.dekodujLink('#l=libre_%zz:3'),[])
+  assert.equal(liste.parsujTekst('2 x pain')[0].q,2)
+  assert.equal(liste.parsujTekst('1 L de lait')[0].tekst,'1 L de lait')
+})
+t('comparaison des formats',()=>{
+  assert.deepEqual(S.rozmiar('6 x 25 cl'),{u:'l',q:1.5})
+  assert.deepEqual(S.rozmiar('500 g'),{u:'kg',q:0.5})
+})

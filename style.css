@@ -315,6 +315,8 @@ footer.site{background:var(--green);color:#e9efe8;padding:0;margin-top:48px;bord
 footer.site .wrap{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:32px;padding:44px 0 30px}
 footer.site a{color:#fffef9}
 footer.site a:hover{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+/* Enlaces dentro de texto: subrayados, no solo por color (accesibilidad, PageSpeed «link-in-text-block») */
+footer.site p a,.cc-p a{text-decoration:underline;text-underline-offset:3px}
 footer.site .site-brand a{display:flex;align-items:center;gap:10px;font:755 21px Archivo,sans-serif;font-stretch:117%;letter-spacing:-.04em}
 footer.site .site-brand img{background:#faf8ef;border-radius:8px;padding:3px}
 footer.site .site-brand p{color:#c9d8cf;line-height:1.5;max-width:30ch;margin:14px 0 0}
@@ -340,7 +342,7 @@ footer.site .site-bottom p{margin:4px 0;line-height:1.5}
 .prose code{font:var(--mono);font-size:13px}
 .pending{background:#fff1c4;color:#7a4b12;padding:0 4px;font-weight:600;white-space:nowrap}
 
-/* Secciones Enseignes y Prix (sections.mjs) */
+/* Secciones Sklepy y Ceny (sections.mjs) */
 .sheet main:has(.shop-layout),.sheet main:has(.price-list){width:min(1120px,93%)}
 .sheet .top-nav{display:flex;gap:22px;align-items:center;width:auto;order:0;overflow:visible;flex-wrap:nowrap;font-size:15px}
 .sheet .top-nav a{padding:6px 0;border-bottom:2px solid transparent;white-space:nowrap}
@@ -502,12 +504,12 @@ body.menu-open #menu span::after{transform:translateY(-6px) rotate(-45deg)}
 }
 @media(max-width:600px){
  body>header .wrap{height:58px;gap:8px}
- #zone span{display:none}#zone{padding:9px}
+ #zone span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}#zone{padding:9px}
  .line{flex-wrap:wrap}#views{order:3;width:100%;margin:6px 0 0;overflow-x:auto}
 }
 #views{scrollbar-width:none}#views::-webkit-scrollbar{display:none}
 
-/* Cabecera idéntica en todas las páginas: mismas medidas en portada, Enseignes, Prix y fichas */
+/* Cabecera idéntica en todas las páginas: mismas medidas en portada, Sklepy, Ceny y fichas */
 html body>header{position:relative;background:#fff;border-bottom:1px solid #c6d0ca}
 html body>header .wrap{display:flex!important;align-items:center;width:min(1176px,92%);max-width:none;height:64px;padding:0;margin:0 auto;gap:28px;justify-content:flex-start;flex-wrap:nowrap}
 html body>header #brand{display:flex;align-items:center;gap:6px;font:755 21.76px/1 Archivo,Arial,sans-serif;letter-spacing:-.87px;white-space:nowrap;flex:none}
@@ -531,7 +533,7 @@ html body>header #bag b{color:#fff;background:none;padding:0 0 0 9px;border-left
  html body>header .wrap{height:58px;gap:8px}
  html body>header #brand{font-size:19px}
  html body>header #brand svg,html body>header #brand img{width:25px;height:25px}
- html body>header #zone span{display:none}
+ html body>header #zone span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
  html body>header #zone{padding:0 9px}
 }
 html body>header .wrap{width:min(1176px,92%)!important;height:64px!important;padding:0!important}
@@ -619,14 +621,14 @@ html body>header #find:hover{background:#103e35;color:#fff;border-color:#103e35}
 .szk-form:focus-within{outline:2px solid #ffca3b;outline-offset:2px;box-shadow:none}
 .szk-form svg{flex:none;color:#103e35}
 .szk-form input{flex:1;min-width:0;font:500 17px Archivo,Arial,sans-serif;padding:10px 0;border:0;outline:0;background:none;color:#103e35}
-.szk-form input::placeholder{color:#6b7f76}
+.szk-form input::placeholder{color:#5f736a}
 .szk-go{flex:none;background:#ffca3b;color:#103e35;font:700 15px Archivo,Arial,sans-serif;padding:11px 18px;border-radius:3px;border:0}
 .szk-go:hover{background:#ffd65f;color:#103e35}
 .szk-sug{position:absolute;z-index:15;left:-1.5px;right:-1.5px;top:100%;margin:6px 0 0;padding:4px 0;list-style:none;background:#fff;border:1.5px solid #103e35;border-radius:4px;box-shadow:0 10px 24px #103e3520}
 .szk-sug[hidden]{display:none}
 .szk-sug li a{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 14px;font:500 15px/1.3 Archivo,Arial,sans-serif;color:#103e35}
 .szk-sug li a b{flex:none;font:600 13px 'IBM Plex Mono',monospace;color:#256451}
-.szk-sug small{font:400 13px Archivo,Arial,sans-serif;color:#6b7f76}
+.szk-sug small{font:400 13px Archivo,Arial,sans-serif;color:#5f736a}
 .szk-sug li[aria-selected=true] a,.szk-sug li a:hover{background:#faf8ef;box-shadow:inset 3px 0 #ffca3b;color:#103e35}
 .szk-pills{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
 .szk-pill{display:inline-flex;align-items:center;gap:7px;font:600 13px Archivo,Arial,sans-serif;padding:6px 12px 6px 8px;border:1px solid #103e3540;border-radius:30px;background:#fff;color:#103e35}
@@ -642,7 +644,7 @@ html body>header #find:hover{background:#103e35;color:#fff;border-color:#103e35}
 .szk-ph img{width:48px;height:48px;object-fit:contain;display:block}
 .szk-ph img.szk-bez{visibility:hidden}
 .szk-nm strong{display:block;font:600 15px/1.3 Archivo,Arial,sans-serif}
-.szk-nm small{display:block;margin-top:2px;font:400 13px Archivo,Arial,sans-serif;letter-spacing:0;text-transform:none;color:#6b7f76}
+.szk-nm small{display:block;margin-top:2px;font:400 13px Archivo,Arial,sans-serif;letter-spacing:0;text-transform:none;color:#5f736a}
 .szk-pr{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right}
 .szk-pr b{font:600 14px 'IBM Plex Mono',monospace;color:#103e35;white-space:nowrap}
 .szk-lg{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;max-width:150px}
@@ -657,7 +659,7 @@ html body>header #find:hover{background:#103e35;color:#fff;border-color:#103e35}
  .szk-lg{justify-content:flex-start;max-width:none}
 }
 
-/* Zone (département) */
+/* Strefa (województwo) */
 .strefa-form{display:flex;flex-wrap:wrap;gap:12px 24px;margin:18px 0}
 .strefa-form label{display:flex;flex-direction:column;gap:6px;font-weight:700;color:#103e35}
 .strefa-form select,.strefa-form input{min-width:240px;padding:11px 12px;border:1px solid #76938a;border-radius:8px;background:#fffdf7;font:inherit}
@@ -724,7 +726,7 @@ html body>header #find:hover{background:#103e35;color:#fff;border-color:#103e35}
 .pt-siec{display:flex;align-items:center;gap:7px;font-size:13px;color:#4e655b}
 .pt-siec img{height:18px;width:auto;max-width:44px;object-fit:contain}
 .pt-cena{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-top:auto}
-.pt-cena s{font:13px 'IBM Plex Mono',monospace;color:#6b7f76}
+.pt-cena s{font:13px 'IBM Plex Mono',monospace;color:#5f736a}
 .pt-cats{grid-template-columns:repeat(5,minmax(0,1fr))}
 .pt-cats a{display:flex;flex-direction:column;align-items:flex-start;gap:8px;height:100%;padding:14px;background:#fff;border:1px solid #d9dfd5;border-radius:4px;color:#103e35;text-decoration:none}
 .pt-cats a:hover{border-color:#103e35;background:#faf8ef}
@@ -768,7 +770,7 @@ html body>header #find:hover{background:#103e35;color:#fff;border-color:#103e35}
 }
 @media(max-width:420px){.pt-tabla tbody{grid-template-columns:1fr}}
 
-/* Liste de courses */
+/* Lista zakupów */
 .lst-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .lst-add{display:inline-flex;align-items:center;gap:6px;font:600 14px 'Public Sans',Arial,sans-serif;color:#103e35;background:#fff;border:2px solid #103e35;border-radius:4px;padding:8px 12px;min-height:40px;cursor:pointer;line-height:1.2}
 .lst-add::before{content:"+";font:700 18px/1 'IBM Plex Mono',monospace}
@@ -786,6 +788,10 @@ html body>header #find:hover{background:#103e35;color:#fff;border-color:#103e35}
 .lst-nm{display:flex;flex-direction:column;gap:2px;font-weight:600;color:#103e35;min-width:0;overflow-wrap:anywhere}
 .lst-nm a{color:#103e35;text-underline-offset:3px}
 .lst-nm small{font-weight:400;font-size:13px;color:#4e655b}
+.lst-item-brak{background:#faf8ef;border-left:4px solid #ffca3b;padding-left:12px}
+.lst-nota{display:block;margin-top:6px;padding:8px 10px;background:#faf8ef;border:1px solid #103e35;border-radius:4px;font-weight:400;font-size:14px;line-height:1.4;color:#103e35}
+.lst-nota b{font-weight:700}
+.lst-item-brak .lst-rm{background:#103e35;color:#faf8ef;border-radius:4px;text-decoration:none;padding:8px 14px}
 .lst-qty{display:inline-flex;align-items:center;border:1px solid #103e35;border-radius:4px;background:#fff}
 .lst-qty button{width:40px;height:40px;border:0;background:none;color:#103e35;font:700 20px/1 'IBM Plex Mono',monospace;cursor:pointer}
 .lst-qty button:disabled{color:#103e3566;cursor:default}
@@ -841,7 +847,7 @@ html body>header #find:hover{background:#103e35;color:#fff;border-color:#103e35}
  html body>header #zone,html body>header #bag{height:40px}
  .chain-strip a{min-height:40px}
 }
-/* Ficha: «Moins cher» */
+/* Ficha: «Gdzie taniej» */
 .kt-taniej{list-style:none;margin:0 0 8px;padding:0;border:1px solid #d9dfd5;border-radius:4px;background:#fff}
 .kt-taniej li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 16px;padding:11px 14px;border-bottom:1px solid #e3e8df}
 .kt-taniej li:last-child{border-bottom:0}
@@ -852,7 +858,7 @@ html body>header #find:hover{background:#103e35;color:#fff;border-color:#103e35}
 .kt-t-cena b{font:600 16px 'IBM Plex Mono',monospace}
 .kt-t-cena em{font:normal 600 12px 'IBM Plex Mono',monospace;color:#0d5b2e;background:#e3f2e6;padding:2px 6px;border-radius:3px;margin-top:3px}
 @media(max-width:600px){.kt-taniej li{grid-template-columns:minmax(0,1fr) auto}.kt-t-siec{grid-column:1;grid-row:2}.kt-t-cena{grid-row:1/3;grid-column:2}}
-/* Prix: resumen y glosario */
+/* Ceny: resumen y glosario */
 .cn-staty{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 8px}
 .cn-st{display:flex;flex-direction:column;gap:3px;padding:12px 14px;background:#fff;border:1px solid #d9dfd5;border-radius:4px;min-width:0}
 .cn-st span{font:600 12px 'IBM Plex Mono',monospace;color:#4e655b;text-transform:uppercase;letter-spacing:.04em}
@@ -880,7 +886,7 @@ html body>header #find:hover{background:#103e35;color:#fff;border-color:#103e35}
 .ul-rm:hover{border-color:#b43e23;color:#b43e23}
 tr.ulubiona-siec td:nth-child(2)::after{content:" \2665";color:#b43e23}
 
-/* Guides et actualités (poradniki.mjs): reutiliza tokens (--green, --rule, --gold) y clases (.kt, .kt-wrap, .pill-links, .prose) */
+/* Poradniki y aktualności (poradniki.mjs): reutiliza tokens (--green, --rule, --gold) y clases (.kt, .kt-wrap, .pill-links, .prose) */
 .pd-lista h1 small{font-size:.4em;font-weight:400;color:#4e655b;letter-spacing:0}
 .pd-cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 26px;padding-bottom:4px;width:auto;order:0;flex-wrap:nowrap;justify-content:flex-start}
 .pd-cats::-webkit-scrollbar{display:none}
@@ -930,7 +936,7 @@ tr.ulubiona-siec td:nth-child(2)::after{content:" \2665";color:#b43e23}
 .pd-podobne .pd-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:850px){.pd-grid,.pd-grid-wyr,.pd-podobne .pd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.pd-grid,.pd-grid-wyr,.pd-podobne .pd-grid{grid-template-columns:1fr}}
-/* Ficha de producto: ingredientes y valores nutricionales (Open Food Facts) */
+/* Ficha de producto: skład i wartości odżywcze (Open Food Facts) */
 .kt-sklad{margin-top:28px}
 .kt-sklad h3{font-size:16px;margin:16px 0 6px}
 .kt-ing{margin:0;font-size:15px;line-height:1.6;max-width:70ch}
@@ -987,9 +993,12 @@ html body.portada .pt-ufamy,html body.portada .pt-strefa{display:flex;justify-co
 #brand:is(:hover,:focus-visible) .lg-metka{transform:translate(1px,-3px) rotate(-16deg)}
 @media(prefers-reduced-motion:reduce){#brand:is(:hover,:focus-visible) :is(.lg-kosz,.lg-metka){transform:none}}
 
-/* Portada: enlace «Choisir votre département» */
+/* Portada: «Wybierz województwo» sobre el mapa de Polonia (Natural Earth, dominio público) */
 html body.portada .pt-strefa{position:relative;display:flex;justify-content:center;margin:16px auto 0}
+/* Mapa grande y difuminado detrás de la parte baja del bloque inicial: todo lo demás va por encima y no ocupa alto */
 html body.portada .pt-hero{position:relative;isolation:isolate}
+html body.portada .pt-hero::before{content:"";position:absolute;left:50%;top:4px;bottom:-10px;width:560px;transform:translateX(-50%);z-index:-1;pointer-events:none;background:url("iconos/france.svg") center/contain no-repeat;opacity:.9}
+@media(max-width:600px){html body.portada .pt-hero::before{width:100%}}
 html body.portada .pt-strefa a{position:relative;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:#fff;border:1px solid #103e35;border-radius:999px;font:600 15px/1 'Public Sans',Arial,sans-serif;color:#103e35;text-decoration:none;box-shadow:0 2px 0 #103e35;transition:transform .2s,box-shadow .2s}
 html body.portada .pt-strefa a::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffca3b;border:2px solid #103e35;flex:none}
 html body.portada .pt-strefa a:hover{transform:translateY(-1px);box-shadow:0 3px 0 #103e35;color:#103e35}
@@ -1004,7 +1013,7 @@ html body.portada .pt-strefa a:hover{transform:translateY(-1px);box-shadow:0 3px
 @media(max-width:600px){
  .pt-cab{flex-direction:column;align-items:flex-start;gap:4px}
  .pt-cab a{font-size:14px;white-space:normal}
- /* «Où c’est moins cher aujourd’hui»: una fila por producto (nombre y precio arriba, enseigne y ahorro abajo, + a la derecha) */
+ /* «Gdzie dziś taniej»: una fila por producto (nombre y precio arriba, sieć y ahorro abajo, + a la derecha) */
  .pt-tabla tbody,.pt-tabla tbody{display:block}
  .pt-tabla tr{display:grid;grid-template-columns:1fr auto 44px;grid-template-areas:"n p b" "d o b";gap:2px 10px;align-items:center;padding:10px 12px;margin-bottom:8px}
  .pt-tabla tbody th{grid-area:n;font-size:15px;line-height:1.25}
@@ -1020,7 +1029,7 @@ html body.portada .pt-strefa a:hover{transform:translateY(-1px);box-shadow:0 3px
  .pt-tabla .pt-akcja .lst-add{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;font-size:0}
  .pt-tabla .pt-akcja .lst-add::before{content:"+";font:700 22px Archivo,Arial,sans-serif}
  .pt-tabla tbody tr:nth-child(n+9){display:none}
- /* Marques de distributeur: filas bajas */
+ /* Marki własne: filas bajas */
  .pt-marki{gap:8px}
  .pt-marki a{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;padding:10px 12px}
  .pt-m-nombre{font-size:15px}
@@ -1064,3 +1073,405 @@ html body.portada .pt-strefa a:hover{transform:translateY(-1px);box-shadow:0 3px
  .kt-sheet td:nth-child(6){grid-area:g;font-size:13px}
  .kt-sheet td:nth-child(6):empty{display:none!important}
 }
+
+/* Móvil (≤600 px), Gazetki: todas las cadenas con el mismo formato (logo en recuadro fijo y dos botones
+   a lo ancho) y tabla de promociones en filas: nombre arriba; sieć, precio habitual, precio y descuento abajo */
+@media(max-width:600px){
+ .chain-cards{display:grid;gap:10px}
+ .chain-card{padding:14px;background:#fff;border:1px solid #d9dfd5;border-radius:4px;margin:0}
+ .chain-card h3{margin:0 0 10px;font-size:20px}
+ .chain-card h3 a{display:flex;align-items:center;gap:10px}
+ .chain-card h3 img.chain{width:44px;height:30px;object-fit:contain;padding:3px;background:#fff;border:1px solid #e3e8df;border-radius:3px;flex:none}
+ .kt-wrap:has(.kt-gaz){overflow:visible}
+ .kt-gaz,.kt-gaz tbody{display:block;width:100%}
+ .kt-gaz thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .kt-gaz tr{display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"n n n" "z p d";gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid #e3e8df}
+ .kt-gaz-s tr{grid-template-columns:1fr auto auto auto;grid-template-areas:"n n n n" "s z p d"}
+ .kt-gaz th,.kt-gaz td{display:block;padding:0!important;border:0!important;text-align:left;background:none}
+ .kt-gaz tbody th{grid-area:n;font-size:15px;line-height:1.3}
+ .kt-gaz-s td:nth-child(2){grid-area:s;display:flex;align-items:center;gap:6px;font-size:13px;color:#4e655b}
+ .kt-gaz td:nth-last-child(3){grid-area:p;font:600 16px 'IBM Plex Mono',monospace}
+ .kt-gaz td:nth-last-child(2){grid-area:z;font-size:13px;color:#5f736a}
+ .kt-gaz td:last-child{grid-area:d;justify-self:end;background:#ffca3b;color:#103e35;font:700 13px 'IBM Plex Mono',monospace;padding:2px 7px!important;border-radius:2px}
+}
+
+/* Gazetki: los dos enlaces de cada cadena como recuadros con icono. Manda el de nuestras promociones
+   (relleno, primero y más ancho); el folleto oficial de la cadena queda como secundario */
+.gz-btns{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin:10px 0 0}
+.gz-btns .gz-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;padding:7px 8px;border-radius:5px;font:700 13px Archivo,Arial,sans-serif;line-height:1.2;text-align:center;text-decoration:none}
+.gz-btns .gz-btn-main{background:#103e35;border:2px solid #103e35;color:#faf8ef}
+.gz-btns .gz-btn-main:hover{background:#ffca3b;color:#103e35}
+.gz-btns .gz-btn-of{background:#fff;border:1px solid #b9c6bf;color:#3e574f;font-weight:600}
+.gz-btns .gz-btn-of:hover{border-color:#103e35;color:#103e35}
+.gz-btns .gz-btn:focus-visible{outline:3px solid #ffca3b;outline-offset:2px}
+
+/* Móvil, lista de la compra: el selector de cantidad con su ancho, no estirado */
+@media(max-width:600px){.lst-item .lst-qty{justify-self:start}}
+
+/* Buscador: producto sin foto con el icono de su categoría (igual que fichas y listados) */
+.szk-ph img.szk-ico{padding:9px;box-sizing:border-box;opacity:.75;background:#f3f1e6}
+/* Móvil (≤600 px), buscador: filtros de cadena en una sola fila deslizable, resultados compactos
+   (foto, nombre, precio y logos en una línea) y botón + cuadrado */
+@media(max-width:600px){
+ .szk-pills{flex-wrap:nowrap;overflow-x:auto;margin-right:-4%;padding:0 4% 8px 0;scrollbar-width:none;scroll-snap-type:x proximity}
+ .szk-pills::-webkit-scrollbar{display:none}
+ .szk-pill{flex:none;scroll-snap-align:start}
+ .szk-item a{grid-template-columns:48px 1fr;gap:2px 12px;padding:10px 0}
+ .szk-ph{grid-row:span 2}
+ .szk-nm strong{font-size:15px;line-height:1.25}
+ .szk-pr{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}
+ .szk-lg{flex-wrap:nowrap;overflow:hidden;justify-content:flex-start;max-width:none}
+ .szk-lg img{width:18px;height:18px}
+ .szk-lg img:nth-child(n+7){display:none}
+ .szk-item .lst-add{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;font-size:0}
+ .szk-item .lst-add::before{content:"+";font:700 22px Archivo,Arial,sans-serif}
+}
+
+/* Menú ☰ (<1100 px): filas grandes y táctiles (sin flecha: no despliegan nada), y el resto de la página oscurecido detrás */
+@media(max-width:1099px){
+ html body header #nav{box-shadow:0 14px 24px rgba(16,62,53,.18),0 0 0 100vmax rgba(16,62,53,.38);padding-bottom:8px}
+ html body header #nav a.nav-link{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 6px;font:700 18px Archivo,Arial,sans-serif;color:#103e35;border-bottom:1px solid #e3e8df;text-decoration:none}
+ html body header #nav a.nav-link:hover,html body header #nav a.nav-link:focus-visible{background:#faf8ef}
+}
+
+/* Portada, «Promocje tygodnia»: el hueco de la imagen mide siempre lo mismo, tenga foto o icono,
+   para que los nombres queden alineados; el descuento a la izquierda y «+ Lista» a la derecha sin taparse */
+.pt-oferta .pt-foto{width:100%;height:130px;aspect-ratio:auto;flex:none;border-radius:3px}
+.pt-oferta .pt-foto img{max-width:100%;max-height:130px;object-fit:contain}
+.pt-oferta .pt-foto:has(.kt-ico){background:#f3f1e6}
+.pt-oferta .pt-foto .kt-ico{width:56px;height:56px}
+@media(max-width:700px){.pt-oferta .pt-foto{height:110px}.pt-oferta .pt-foto img{max-height:110px}}
+
+/* Polecane (afiliados de Amazon): cabecera ilustrada en verde y tarjetas enteras clicables, para llegar a Amazon de un toque */
+.af-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:end;gap:24px;background:#103e35;color:#faf8ef;border-radius:12px;padding:32px 32px 0;margin:8px 0 20px;border-bottom:18px solid #faf8ef;box-shadow:inset 0 -1px 0 #e2ece7}
+.af-hero-txt{align-self:center;padding-bottom:28px}
+.af-sello{display:inline-block;background:#faf8ef;color:#103e35;font:700 11px/1 Archivo,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px 11px;border-radius:99px}
+main .af-hero .af-titulo{font:800 34px/1.1 Archivo,Arial,sans-serif;color:#faf8ef;margin:14px 0 8px;letter-spacing:-.01em}
+.af-hero p{color:#e2ece7;max-width:560px;margin:0 0 16px;font-size:16px;line-height:1.5}
+main .af-hero .af-hero-btn{width:auto;max-width:100%;text-decoration:none;box-shadow:0 3px 0 #c99a12;transition:transform .15s;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;background:#ffca3b;color:#103e35;border-radius:99px;font:700 15px Archivo,Arial,sans-serif;text-decoration:none}
+main a.af-hero-btn:hover{background:#ffd75e;color:#103e35;transform:translateY(-1px);text-decoration:none}
+.af-hero-n{background:#faf8ef}
+.af-escena{display:block;width:100%;max-width:420px;height:auto;margin:0 0 0 auto}
+main .af-cats{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;margin:0 0 10px}
+.af-cats a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;background:#fff;border:1px solid #d9dfd5;border-radius:99px;color:#103e35;font:600 15px Archivo,Arial,sans-serif;text-decoration:none}
+.af-cats a:hover{border-color:#103e35}
+.af-cats a[aria-current]{background:#103e35;border-color:#103e35;color:#fff}
+.af-cats a[aria-current] img{filter:brightness(0) invert(1)}
+.af-sec h2 a{color:#103e35;text-decoration:none}
+.af-grid{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:16px}
+.af-grid>li{min-width:0}
+main .af-grid a.af-card,main .af-grid a.af-card:hover{text-decoration:none;text-align:left}
+main .af-grid a.af-card *{text-decoration:none}
+.af-foto{align-self:stretch;width:100%;box-sizing:border-box}
+.af-card{display:flex;flex-direction:column;height:100%;background:#fff;border:1px solid #d9dfd5;border-radius:8px;overflow:hidden;color:#103e35;text-decoration:none;transition:transform .15s,box-shadow .15s,border-color .15s}
+.af-card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(16,62,53,.12);border-color:#103e35;color:#103e35}
+.af-card:focus-visible,.af-cats a:focus-visible,.af-hero-btn:focus-visible{outline:3px solid #ffca3b;outline-offset:2px}
+.af-foto{position:relative;display:flex;align-items:center;justify-content:center;height:170px;padding:14px}
+.af-foto img{max-width:100%;max-height:142px;object-fit:contain}
+.af-foto .af-ico{width:64px;height:64px}
+.af-pill{position:absolute;left:10px;top:10px;background:#fff;color:#103e35;font:700 11px/1 Archivo,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:6px 9px;border-radius:99px;box-shadow:0 1px 2px rgba(16,62,53,.12)}
+.af-cuerpo{display:flex;flex-direction:column;gap:6px;flex:1;padding:14px 16px 16px}
+.af-nombre{font:700 17px/1.3 Archivo,Arial,sans-serif}
+.af-nota{font-size:14px;line-height:1.45;color:#3d5249;margin-bottom:auto}
+.af-cta{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin-top:12px;border-radius:99px;background:#103e35;color:#fff;font:700 15px Archivo,Arial,sans-serif}
+.af-card:hover .af-cta{background:#ffca3b;color:#103e35}
+.af-aviso{font-size:12px;color:#5b6d64;margin:4px 0 24px}
+.af-portada .af-hero{margin-top:0}
+@media (prefers-reduced-motion:reduce){.af-card{transition:none}.af-card:hover{transform:none}}
+@media (max-width:700px){
+ .af-hero{grid-template-columns:1fr;gap:0;padding:22px 18px 0;border-radius:8px;border-bottom-width:12px}
+ .af-hero-txt{padding-bottom:12px}
+ .af-escena{max-width:300px;margin:0 auto}
+ main .af-hero .af-titulo{font-size:27px}
+ main .af-cats{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 10px;padding:0 16px 4px}
+ .af-cats a{flex:none}
+ .af-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .af-foto{height:120px;padding:10px}.af-foto img{max-height:100px}.af-foto .af-ico{width:48px;height:48px}
+ .af-pill{font-size:10px;padding:5px 7px}
+ .af-cuerpo{padding:10px 12px 12px}
+ .af-nombre{font-size:15px}
+ .af-nota{font-size:13px}
+ .af-cta{font-size:14px;min-height:44px}
+}
+/* Móvil estrecho: nombre, nota y botón con el mismo ancho en todas las tarjetas (sin desborde a 360 px) */
+@media (max-width:420px){
+ .af-grid{gap:8px}
+ .af-cuerpo{padding:10px 10px 12px}
+ .af-nombre{font-size:14px;line-height:1.25;hyphens:auto}
+ .af-nota{font-size:12.5px}
+ .af-cta{font-size:13px;padding:0 6px}
+}
+.af-portada .af-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:700px){.af-portada .af-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(72%,260px);overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -4% 28px;padding:0 4% 6px}.af-portada .af-grid li{scroll-snap-align:start}}
+/* Cadenas «Wkrótce» (sin datos suficientes): misma tarjeta, más apagada, con etiqueta */
+.chain-wkrotce{background:#faf8ef}
+.chain-wkrotce h3 img{opacity:.7}
+.wk-pill{display:inline-block;vertical-align:middle;margin-left:6px;background:#ffca3b;color:#103e35;font:700 11px/1 Archivo,Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:5px 8px;border-radius:99px}
+.gz-btns.gz-solo{grid-template-columns:1fr}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Logos con candado (cadenas «Wkrótce»): visibles pero sin enlace */
+.candado{display:inline-block;vertical-align:-2px;margin-left:4px}
+.tira-wk{display:flex;align-items:center;gap:8px;opacity:.75;cursor:default}
+.side-wk{display:flex;align-items:center;gap:8px;padding:8px 10px;color:#5b6d64;opacity:.85}
+.chain-wkrotce .chain-kind{margin:0}
+/* Polecane: categorías siempre en una fila, repartidas a lo ancho (en móvil, fila con desplazamiento) */
+@media (min-width:701px){
+ main .af-cats{flex-wrap:nowrap;gap:8px;overflow-x:auto;padding-bottom:4px}
+ main .af-cats a{flex:1 0 auto;justify-content:center;padding:0 12px;font-size:14px;white-space:nowrap}
+ main .af-cats a img{width:18px;height:18px}
+}
+/* Banner de consentimiento de analítica: abajo, sin tapar el contenido; aceptar y rechazar con el mismo peso */
+.cc{position:fixed;left:16px;right:16px;bottom:16px;z-index:1000;display:flex;justify-content:center}
+.cc[hidden]{display:none}
+.cc-in{max-width:720px;background:#fff;border:1px solid #d9dfd5;border-radius:12px;box-shadow:0 10px 30px rgba(16,62,53,.18);padding:18px 20px}
+.cc-t{font:800 18px Archivo,Arial,sans-serif;color:#103e35;margin:0 0 6px}
+.cc-in p{font-size:14px;line-height:1.5;color:#3d5249;margin:0 0 12px}
+.cc-in a{color:#103e35}
+.cc-b{display:flex;gap:10px;flex-wrap:wrap}
+.cc-btn{flex:1 1 140px;min-height:44px;border-radius:99px;border:2px solid #103e35;background:#fff;color:#103e35;font:700 15px Archivo,Arial,sans-serif;cursor:pointer}
+.cc-btn[data-cc="tak"]{background:#103e35;color:#fff}
+.cc-btn:focus-visible,.cc-ajustes:focus-visible{outline:3px solid #ffca3b;outline-offset:2px}
+.cc-ajustes{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+/* Enlaces de navegación al pie de las secciones («Wszystkie sklepy →», «Katalog produktów →»): botones con borde en vez de texto subrayado */
+main .pill-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid #103e35;border-radius:8px;background:#fff;color:#103e35;font:700 15px Archivo,Arial,sans-serif;text-decoration:none}
+main .pill-links a:hover{background:#103e35;color:#fff}
+main .pill-links a:focus-visible{outline:3px solid #ffca3b;outline-offset:2px}
+/* Tarjetas Polecane en la portada: el nombre largo hereda nowrap y desbordaba la tarjeta; el cuerpo ocupa todo el ancho y el nombre parte línea */
+main .af-grid a.af-card{align-items:stretch}
+main .af-grid .af-cuerpo{width:auto;min-width:0;box-sizing:border-box}
+main .af-grid .af-nombre{white-space:normal;overflow-wrap:anywhere;margin-left:0;margin-right:0;width:auto;text-align:left}
+main .af-grid .af-nota{white-space:normal;overflow-wrap:anywhere;text-align:left}
+main .af-grid .af-cta{width:100%;box-sizing:border-box;white-space:normal;text-align:center;align-self:stretch}
+
+/* ───────── Auditoría UI (15-12-2026) ───────── */
+/* Banner de cookies compacto en móvil: texto corto, dos botones iguales en una fila, ~130 px de alto */
+@media (max-width:600px){
+ .cc{left:8px;right:8px;bottom:8px}
+ .cc-in{padding:10px 12px;border-radius:8px}
+ .cc-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+ .cc-in p.cc-p{font-size:13px;line-height:1.4;margin:0 0 8px}
+ .cc-dop{display:none}
+ .cc-b{flex-wrap:nowrap;gap:8px}
+ .cc-btn{flex:1 1 0;min-width:0;font-size:14px}
+}
+/* Buscador: esqueleto de carga y búsquedas recientes */
+.szk-sk{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid #103e3524}
+.szk-sk-f{flex:none;width:48px;height:48px;border-radius:3px;background:#e9e6d8}
+.szk-sk-t{flex:1;display:flex;flex-direction:column;gap:8px}
+.szk-sk-t i{display:block;height:11px;border-radius:3px;background:#e9e6d8}
+.szk-sk-t i:first-child{width:70%}.szk-sk-t i:last-child{width:38%}
+@media (prefers-reduced-motion:no-preference){.szk-sk-f,.szk-sk-t i{animation:szk-sk 1.2s ease-in-out infinite alternate}}
+@keyframes szk-sk{from{opacity:.55}to{opacity:1}}
+.szk-ost{position:absolute;z-index:15;left:-1.5px;right:-1.5px;top:100%;margin-top:6px;background:#fff;border:1.5px solid #103e35;border-radius:4px;box-shadow:0 10px 24px #103e3520;text-align:left}
+.szk-ost[hidden]{display:none}
+.szk-ost-h{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 0 14px;font:600 12px 'IBM Plex Mono',monospace;color:#4e655b}
+.szk-ost-x{min-height:44px;padding:0 10px;font:600 14px Archivo,Arial,sans-serif;color:#103e35;text-decoration:underline}
+.szk-ost ul{list-style:none;margin:0;padding:0 0 4px}
+.szk-ost li button{display:block;width:100%;min-height:44px;padding:0 14px;text-align:left;font:500 15px Archivo,Arial,sans-serif;color:#103e35}
+.szk-ost li button:hover,.szk-ost li button:focus-visible{background:#faf8ef;box-shadow:inset 3px 0 #ffca3b}
+.szk-ost button:focus-visible{outline:2px solid #103e35;outline-offset:-2px}
+/* Áreas táctiles de 44 px sin cambiar el aspecto: el pseudo-elemento amplía la zona pulsable */
+html body>header #find,html body>header #zone,html body>header #bag,html body>header #menu,.pt-chips a,.szk-pill{position:relative}
+html body>header #find::after,html body>header #zone::after,html body>header #bag::after,html body>header #menu::after,.pt-chips a::after,.szk-pill::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:max(100%,44px);transform:translateY(-50%)}
+.pt-chips a::after,.szk-pill::after{left:0;right:0}
+/* Polecane: sin desborde lateral en la rejilla ni en el carrusel de la portada */
+.af-portada,.af-sec{min-width:0}
+/* Enlace de la cabecera de sección en la portada («Katalog produktów →»): botón recuadrado, igual que los de pie de sección */
+html body.portada .pt-cab > a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid #103e35;border-radius:8px;background:#fff;color:#103e35;font:700 15px Archivo,Arial,sans-serif;text-decoration:none;white-space:nowrap;align-self:center}
+html body.portada .pt-cab > a:hover{background:#103e35;color:#fff}
+
+/* Lista: deshacer, compartir, exportar, pegar texto, modo compra y barra inferior en móvil */
+.lst-import[hidden],.lst-tools[hidden],.lst-paste[hidden],.lst-bar[hidden],.lst-tb[hidden]{display:none!important}
+.lst-tools{margin:18px 0 0}
+.lst-tools-row{display:flex;flex-wrap:wrap;gap:8px}
+.lst-tb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1.5px solid #103e35;border-radius:8px;background:#fff;color:#103e35;font:700 15px Archivo,Arial,sans-serif;cursor:pointer}
+.lst-tb:hover{background:#faf8ef}
+.lst-tb-main{background:#103e35;color:#faf8ef}
+.lst-tb-main:hover{background:#0b2f28}
+.lst-tb:disabled{opacity:.5;cursor:default}
+.lst-tb:focus-visible,.lst-toast-b:focus-visible,.lst-pick:focus-visible,.lst-bar:focus-visible,.lst-paste summary:focus-visible,.lst-paste textarea:focus-visible,.lst-prop select:focus-visible,.lst-prop input:focus-visible{outline:3px solid #ffca3b;outline-offset:2px;box-shadow:0 0 0 5px #103e35}
+.lst-sw-i{position:relative;flex:none;width:34px;height:20px;border:1.5px solid #103e35;border-radius:99px;background:#fff}
+.lst-sw-i::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#103e35}
+.lst-sw[aria-checked="true"]{background:#ffca3b}
+.lst-sw[aria-checked="true"] .lst-sw-i{background:#103e35}
+.lst-sw[aria-checked="true"] .lst-sw-i::after{left:16px;background:#ffca3b}
+.lst-msg{margin:8px 0 0;min-height:1.4em;font:500 13px 'IBM Plex Mono',monospace;color:#3e574f}
+.lst-import{margin:18px 0 0;padding:14px 16px;background:#fff;border:2px solid #103e35;border-left-width:8px;border-radius:4px}
+.lst-import p{margin:0 0 12px}
+.lst-paste{margin:14px 0 0;border:1px solid #103e3530;border-radius:4px;background:#fff}
+.lst-paste summary{display:flex;align-items:center;min-height:44px;padding:0 14px;font:700 15px Archivo,Arial,sans-serif;color:#103e35;cursor:pointer}
+.lst-paste-in{padding:0 14px 14px}
+.lst-paste-in label{display:block;margin:0 0 6px;font-size:14px;color:#3e574f}
+.lst-paste textarea{display:block;width:100%;max-width:560px;padding:10px 12px;border:1.5px solid #103e35;border-radius:4px;background:#faf8ef;font:15px/1.5 'Public Sans',Arial,sans-serif;color:#103e35;resize:vertical}
+.lst-prop{list-style:none;margin:10px 0 14px;padding:0;border-top:1px solid #103e3530}
+.lst-prop li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid #103e3530}
+.lst-prop-l{grid-column:1/-1;margin:0!important;font:700 14px Archivo,Arial,sans-serif!important;color:#103e35!important}
+.lst-prop select{min-width:0;width:100%;min-height:44px;padding:0 8px;border:1.5px solid #103e35;border-radius:4px;background:#fff;font:14px 'Public Sans',Arial,sans-serif;color:#103e35}
+.lst-prop-q{display:flex!important;align-items:center;gap:8px;margin:0!important;font-size:14px!important}
+.lst-prop input{width:64px;min-height:44px;padding:0 8px;border:1.5px solid #103e35;border-radius:4px;background:#fff;font:600 15px 'IBM Plex Mono',monospace;color:#103e35}
+.lst-prop-brak{grid-template-columns:1fr!important;color:#3e574f}
+/* Aviso «Usunięto X · Cofnij»: la región role=status existe siempre y mide 0 mientras está vacía */
+.lst-toast{position:fixed;z-index:950;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none}
+.lst-toast-in{pointer-events:auto;display:flex;align-items:center;gap:6px 14px;max-width:520px;width:100%;padding:6px 6px 6px 16px;background:#103e35;color:#faf8ef;border-radius:8px;border-left:6px solid #ffca3b}
+.lst-toast-t{flex:1;min-width:0;font:600 15px Archivo,Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lst-toast-b{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#ffca3b;color:#103e35;font:800 15px Archivo,Arial,sans-serif;cursor:pointer}
+.lst-toast-b:focus-visible{box-shadow:0 0 0 3px #103e35,0 0 0 6px #faf8ef}
+@media (prefers-reduced-motion:no-preference){.lst-toast-in{animation:lst-up .2s ease-out}}
+@keyframes lst-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Modo compra: letra grande, tocar tacha */
+.lst-prog{margin:14px 0 6px;font:600 14px 'IBM Plex Mono',monospace;color:#3e574f}
+.lst-shop{list-style:none;margin:0;padding:0;border-top:1px solid #103e3530}
+.lst-pick{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 6px;border:0;border-bottom:1px solid #103e3530;background:none;text-align:left;color:#103e35;font:700 22px/1.25 Archivo,Arial,sans-serif;cursor:pointer}
+.lst-box{flex:none;width:30px;height:30px;border:2.5px solid #103e35;border-radius:6px;background:#fff}
+.lst-pn{flex:1;min-width:0;overflow-wrap:anywhere}
+.lst-pq{flex:none;font:600 20px 'IBM Plex Mono',monospace}
+.lst-pick[aria-pressed="true"]{color:#4e655b;background:#faf8ef}
+.lst-pick[aria-pressed="true"] .lst-pn{text-decoration:line-through;text-decoration-thickness:2px}
+.lst-pick[aria-pressed="true"] .lst-box{background:#103e35;box-shadow:inset 0 0 0 4px #ffca3b}
+@media (prefers-reduced-motion:no-preference){.lst-pick,.lst-box{transition:background .12s,color .12s}}
+/* Barra inferior (≤768 px): fija en todas las páginas cuando hay productos; el banner de cookies y el contenido quedan por encima */
+.lst-bar{display:none}
+@media (max-width:768px){
+ .lst-bar{position:fixed;z-index:900;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px calc(env(safe-area-inset-bottom,0px)) 16px;box-sizing:content-box;background:#103e35;color:#faf8ef;border-top:3px solid #ffca3b;text-decoration:none;font:700 15px Archivo,Arial,sans-serif}
+ .lst-bar[hidden]{display:none}
+ .lst-bar-n{flex:none}
+ .lst-bar-s{flex:1;min-width:0;font:600 14px 'IBM Plex Mono',monospace;color:#ffca3b;white-space:nowrap}
+ .lst-bar-go{flex:none;margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:6px;background:#ffca3b;color:#103e35;font-weight:800}
+ .lst-bar:focus-visible{outline:3px solid #ffca3b;outline-offset:-6px}
+ body.lst-barra{padding-bottom:calc(56px + 3px + env(safe-area-inset-bottom,0px))}
+ body.lst-barra .cc{bottom:calc(56px + 3px + env(safe-area-inset-bottom,0px) + 8px)}
+ body.lst-barra .lst-toast{bottom:calc(56px + 3px + env(safe-area-inset-bottom,0px) + 8px)}
+}
+@media (max-width:768px) and (prefers-reduced-motion:no-preference){.lst-bar{animation:lst-up .2s ease-out}}
+@media (max-width:600px){
+ .lst-tools-row .lst-tb{flex:1 1 calc(50% - 4px)}
+ .lst-prop li{grid-template-columns:1fr}
+}
+/* Impresión de la lista: solo título y productos, sin cabecera, pie, botones ni avisos */
+@media print{
+ body.lst-page>header,body.lst-page>footer,body.lst-page .crumb,body.lst-page .lede,body.lst-page .cc,body.lst-page .lst-toast,body.lst-page .lst-import,body.lst-page .lst-tools,body.lst-page .lst-paste,body.lst-page #lst-ulub,body.lst-page .lst-qty button,body.lst-page .lst-rm,body.lst-page .lst-clear,body.lst-page .lst-bar,body.lst-page noscript{display:none!important}
+ body.lst-page{background:#fff;padding:0}
+ body.lst-page main{padding:0;max-width:none}
+ body.lst-page .lst-qty{border:0}
+ body.lst-page .lst-item{grid-template-columns:1fr auto;break-inside:avoid;padding:8px 0}
+ body.lst-page .lst-qty output{font-size:14px}
+ body.lst-page .lst-nm a{text-decoration:none}
+ body.lst-page .lst-chain{break-inside:avoid;border:1px solid #999;box-shadow:none}
+ body.lst-page .lst-pick{break-inside:avoid;min-height:0;font-size:16px}
+}
+
+/* Catálogo: distintivos de coincidencia, ordenar y filtrar, «− N +», nombres a 2 líneas, tabla apilada de /ceny/ y «Przyda się w kuchni» */
+.kt-od{display:inline-flex;align-items:center;gap:5px;margin:3px 0 0;padding:1px 7px 1px 5px;border:1px solid #103e3566;border-radius:3px;background:#faf8ef;color:#103e35;font:600 11.5px/1.5 Archivo,Arial,sans-serif;white-space:nowrap;vertical-align:middle;text-transform:none;letter-spacing:0}
+.kt-od::before{content:"";flex:none;width:12px;height:12px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.kt-od-ean{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 2h1.5v12H1zM4 2h1v12H4zM6.5 2h2v12h-2zM10 2h1v12h-1zM12.5 2H15v12h-2.5z'/%3E%3C/svg%3E")}
+.kt-od-odpowiednik{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 4.5h11v2.2H3zM2 9.3h11v2.2H2z'/%3E%3C/svg%3E")}
+.kt-od-alternatywa{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 3h8V1l5 4-5 4V7H2zM14 10H6V8l-5 4 5 4v-2h8z'/%3E%3C/svg%3E")}
+.kt-t-nm{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.kt-t-nm .kt-od{margin:0}
+.kt-od-p{margin:6px 0 0}
+.kt tr[hidden],.kt [hidden]{display:none}
+/* Nombre a 2 líneas como máximo (el completo va en title) y miniatura en caja fija con fondo blanco */
+.kt-has-img>.kt-thc.kt-thc2{display:flex;align-items:center;flex-wrap:nowrap;gap:10px}
+.kt-thc2 .kt-nm{flex:1;min-width:0}
+.kt-has-img>.kt-thc.kt-thc2 .kt-nm small{margin:1px 0 0;flex-basis:auto}
+.kt-nm a{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.3}
+.kt tbody th.kt-has-img{min-width:300px}
+.kt-thumb,.szk-ph img{aspect-ratio:1/1;background:#fff}
+.szk-nm strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+/* «+ Lista» → «− N +» */
+.kt-q{display:inline-flex;flex:none}
+.kt-add,.szk-item .kt-add{min-height:44px;padding:8px 12px;font-size:14px}
+.kt-qty{background:#fff}
+.kt-qty button{width:44px;height:44px}
+.kt-qty output{min-width:30px}
+.szk-item .kt-q{margin-right:4px}
+/* Ordenar y filtrar */
+.kt-filtry{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin:14px 0 6px;padding:12px 0;border-top:1px solid #103e3530;border-bottom:1px solid #103e3530}
+.kt-filtry[hidden]{display:none}
+.kt-f{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;border:0;min-width:0;font:600 13px Archivo,Arial,sans-serif;color:#103e35}
+.kt-f select,.kt-f input[type=number]{min-height:44px;box-sizing:border-box;border:1.5px solid #103e35;border-radius:4px;background:#fff;color:#103e35;font:500 15px 'Public Sans',Arial,sans-serif;padding:0 10px}
+.kt-f select{max-width:100%}
+.kt-f-chk{flex-direction:row;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.kt-f-chk input,.kt-bez input{width:20px;height:20px;margin:0;accent-color:#103e35}
+.kt-f-cena{display:block}
+.kt-f-cena legend{padding:0;margin:0 0 3px;font:inherit}
+.kt-f-cena input{width:92px}
+.kt-f-cena span{margin:0 6px}
+.kt-f-bez{position:relative}
+.kt-f-bez summary{display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0 12px;border:1.5px solid #103e35;border-radius:4px;background:#fff;cursor:pointer;list-style:none}
+.kt-f-bez summary::-webkit-details-marker{display:none}
+.kt-f-bez summary::after{content:"";width:7px;height:7px;border:solid #103e35;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.kt-f-bez[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.kt-bez{position:absolute;z-index:20;left:0;top:100%;min-width:230px;max-height:min(60vh,420px);overflow:auto;margin-top:4px;padding:4px;background:#fff;border:1.5px solid #103e35;border-radius:4px;box-shadow:0 10px 24px #103e3520}
+.kt-bez label{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px;font-weight:500;cursor:pointer}
+.kt-bez label:hover{background:#faf8ef}
+.kt-bez img{vertical-align:middle;margin-right:6px}
+.kt-f-reset{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;font:600 14px Archivo,Arial,sans-serif;color:#103e35;text-decoration:underline;text-underline-offset:3px}
+.kt-f-reset[hidden]{display:none}
+.kt-f-st{flex-basis:100%;margin:0;font:500 13px Archivo,Arial,sans-serif;color:#4e655b}
+.kt-f-st:empty{display:none}
+.kt-filtry select:focus-visible,.kt-filtry input:focus-visible,.kt-f-bez summary:focus-visible,.kt-f-reset:focus-visible{outline:3px solid #ffca3b;outline-offset:2px;box-shadow:0 0 0 5px #103e35}
+.szk-filtry{margin:8px 0 0}
+/* /ceny/<tipo>/: «Produkt» alineado a la izquierda en cabecera y datos */
+.kt thead th.kt-l,.kt td.kt-l{text-align:left}
+/* La regla heredada «.sheet table th:nth-child(4){display:none}» (≤620 px) dejaba «Za litr» sin cabecera y con la columna vacía */
+@media(max-width:620px){.sheet .kt th:nth-child(4){display:table-cell}}
+.kt.kt-mw td.kt-l{min-width:150px;max-width:260px}
+/* Por debajo de 600 px: cada cadena es una fila-tarjeta (cadena y precio por unidad arriba, producto, precio y diferencia) */
+@media(max-width:600px){
+ .kt-filtry{align-items:stretch}
+ .kt-f-cena,.kt-f:not(.kt-f-chk):not(.kt-f-bez){flex:1 1 100%}
+ .kt-f select{width:100%}
+ .kt-f-bez{flex:1 1 100%}
+ .kt-bez{position:static;box-shadow:none}
+ .kt-thc2 .kt-q{margin-left:0}
+ .kt tbody th.kt-has-img{min-width:240px}
+ .kt-stack,.kt-stack tbody{display:block;width:100%}
+ .kt-stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .kt-stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:10px 4px;border-bottom:1px solid #d9dfd5}
+ .kt-stack tbody th{grid-column:1;grid-row:1;min-width:0;padding:0;border:0;align-self:center}
+ .kt-stack td{display:block;min-width:0;max-width:none;padding:0;border:0;text-align:left;white-space:normal}
+ .kt.kt-mw.kt-stack td{min-width:0;max-width:none}
+ .kt-stack td.kt-prod{grid-column:1/-1;grid-row:2;font-size:14px;line-height:1.35}
+ .kt-stack td[data-label^="Za"]{grid-column:2;grid-row:1;text-align:right;font-weight:700;align-self:center}
+ .kt-stack td[data-label="Cena"]{grid-column:1;grid-row:3;font-size:13px;color:#44584f}
+ .kt-stack td.kt-roz{grid-column:2;grid-row:3;text-align:right;font-size:13px;color:#44584f}
+ .kt-stack td[data-label="Cena"]::before{content:"Format : "}
+ .kt-stack td.kt-best{background:#e3f0dc;padding:2px 6px;border-radius:3px}
+ .kt-stack tbody tr:hover th,.kt-stack tbody tr:hover td:not(.kt-best){background:none}
+}
+/* «Przyda się w kuchni» (afiliados): bloque pequeño al pie de algunos listados */
+.af-kuchnia{margin:22px 0 8px;padding:12px 14px;border:1px solid #d9dfd5;border-left:4px solid #ffca3b;border-radius:4px;background:#faf8ef}
+.af-k-h{margin:0 0 8px;font:700 16px Archivo,Arial,sans-serif;color:#103e35}
+.af-k-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+.af-k-link{display:flex;align-items:center;gap:12px;min-height:64px;box-sizing:border-box;padding:4px 10px 4px 4px;background:#fff;border:1px solid #d9dfd5;border-radius:4px;color:#103e35;text-decoration:none}
+.af-k-link:hover{border-color:#103e35;text-decoration:none}
+.af-k-link:focus-visible{outline:3px solid #ffca3b;outline-offset:2px;box-shadow:0 0 0 5px #103e35}
+.af-k-foto{flex:none;display:grid;place-items:center;width:56px;height:56px;background:#fff}
+.af-k-foto img{width:56px;height:56px;object-fit:contain}
+.af-k-foto .af-k-ico{width:32px;height:32px}
+.af-k-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.af-k-txt strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font:600 14px/1.3 Archivo,Arial,sans-serif}
+.af-k-txt span{font:500 13px 'Public Sans',Arial,sans-serif;color:#256451}
+.af-k-aviso{margin:8px 0 0;font:400 12px/1.4 'Public Sans',Arial,sans-serif;color:#4e655b}
+@media(prefers-reduced-motion:no-preference){.af-k-link{transition:border-color .15s}}
+/* «Pokaż więcej» bajo las listas largas del catálogo: botón recuadrado ancho, igual que los demás enlaces de navegación */
+main .kt-wiecej{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:12px 0 4px;border:1.5px solid #103e35;border-radius:8px;background:#fff;color:#103e35;font:700 15px Archivo,Arial,sans-serif;cursor:pointer}
+main .kt-wiecej:hover{background:#103e35;color:#fff}
+main .kt-wiecej:focus-visible{outline:3px solid #ffca3b;outline-offset:2px}
+main .kt-wiecej[hidden]{display:none}
+/* Cabecera en pantallas muy estrechas (≤350 px): sin desborde horizontal; logo y huecos algo menores */
+@media(max-width:350px){
+ html body>header .wrap{gap:4px;width:96%}
+ html body>header #brand{font-size:14px;gap:4px}
+ html body>header #tools{gap:2px}
+ html body>header #bag{padding:0 6px;gap:5px}
+ html body>header #bag b{padding-left:5px}
+}
+/* Polecane en móvil: la fila de categorías llega justo al borde de la pantalla, sin salirse */
+@media (max-width:700px){html body main .af-cats{margin:0 -3vw 10px;padding:0 3vw 4px;scroll-padding-inline:3vw}}
+
+.lst-manuel{display:flex;gap:8px;margin:18px 0;max-width:640px}
+.lst-manuel input{min-width:0;flex:1;background:white;border:1px solid #68827a;padding:10px;border-radius:6px}
+.lst-manuel button{margin:0}
+.lst-zakupy .lst-manuel{display:none}

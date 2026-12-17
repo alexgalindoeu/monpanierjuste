@@ -1,15 +1,15 @@
 // SEO: configuración única y ayudantes del <head> (canonical, Open Graph, robots).
 //
-// INTERRUPTOR DE LANZAMIENTO. El día que onachetquoi.fr esté conectado, basta con:
+// INTERRUPTOR DE LANZAMIENTO. El día que onachetequoi.fr esté conectado, basta con:
 //   1. poner LANZADO = true (aquí abajo);
 //   2. ejecutar node build.mjs y publicar dist/;
-//   3. dar de alta https://onachetquoi.fr/sitemap.xml en Search Console y Bing Webmaster;
+//   3. dar de alta https://onachetequoi.fr/sitemap.xml en Search Console y Bing Webmaster;
 //   4. opcional: IndexNow (ver narzedzia/indexnow.mjs).
 // Con LANZADO = false (seguro por defecto) todas las páginas llevan noindex, robots.txt no
 // anuncia ningún sitemap y no se bloquea el rastreo (Allow: /), así que la vista previa en
 // GitHub Pages sigue funcionando. Con LANZADO = true se quita el noindex, salvo en recherche/ y
 // liste/ (noindex,follow), y robots.txt declara el sitemap.
-export const BASE_URL = 'https://onachetquoi.fr/'
+export const BASE_URL = 'https://onachetequoi.fr/'
 export const LANZADO = false
 
 // Imagen para og:image (cuadrada, 512 px: coincide con twitter:card=summary). Ruta relativa a la raíz.
@@ -22,7 +22,7 @@ export const NOMBRE = 'On achète quoi ?'
 const SIEMPRE_NOINDEX = ['recherche/', 'liste/']
 export const esNoindexSiempre = path => SIEMPRE_NOINDEX.includes(path) || path.startsWith('guides/theme/')
 
-// ¿Se sirve ya en el dominio propio (onachetquoi.fr, en la raíz «/»)? Va aparte de LANZADO:
+// ¿Se sirve ya en el dominio propio (onachetequoi.fr, en la raíz «/»)? Va aparte de LANZADO:
 // el dominio y la indexación son decisiones distintas. Mientras sea false, la vista previa vive en /monpanierjuste/ (alexgalindoeu.github.io/monpanierjuste/).
 export const DOMINIO_PROPIO = false
 // Prefijo de ruta en el que se sirve el sitio ahora mismo (solo lo usa la 404, que necesita rutas absolutas).

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import {readFile,access,readdir} from 'node:fs/promises'
 // Cada producto del catálogo tiene un id propio (columna 6).
 if(KATALOG)assert.equal(new Set(KATALOG.productos.map(p=>p[6])).size,KATALOG.productos.length)
-for(const [c,repo] of [[1,'onachetquoi']]){
+for(const [c,repo] of [[1,'onachetequoi']]){
  const base='./dist'+'/'
  const paths=pages(),titles=new Set()
  // Informativas (6: comment-ca-marche, questions, a-propos, confidentialite, conditions-generales, cookies) + secciones (enseignes, prix, catálogo) + recherche, liste y zone (3). La portada va aparte.
@@ -19,7 +19,7 @@ for(const [c,repo] of [[1,'onachetquoi']]){
   // Antes del lanzamiento todo es noindex; después, solo recherche/ y liste/ (ver seo.mjs).
   if(!LANZADO||esNoindexSiempre(route))assert.match(html,/name="robots" content="noindex/)
   else assert.doesNotMatch(html,/name="robots"/)
-  assert.match(html,/<link rel="canonical" href="https:\/\/onachetquoi\.fr\//)
+  assert.match(html,/<link rel="canonical" href="https:\/\/onachetequoi\.fr\//)
   assert.ok(html.includes('lang="fr"'))
   const title=html.match(/<title>(.*?)<\/title>/)[1]
   assert.ok(!titles.has(title),title)

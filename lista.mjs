@@ -8,7 +8,7 @@ export function paginaLista() {
   const { version } = indiceBuscador()
   const home = '../'
   const html = `<h1 id="lst-h" tabindex="-1">Liste de courses</h1>
-  <p class="lede">Ajoutez des produits depuis leur fiche ou depuis la recherche. Nous vous montrons dans quelle enseigne la liste complète revient le moins cher.</p>
+  <p class="lede">Préparez vos courses et partagez votre liste. Elle reste sur cet appareil. Le lien partagé contient une copie des articles.</p>
   <div class="lst" id="lst" data-indeks="${home}recherche/index.txt?v=${version}" data-home="${home}">
    <p class="lst-status lst-sr" id="lst-status" role="status" aria-live="polite"></p>
    <div id="lst-items"><p class="lst-info">Chargement de la liste…</p></div>

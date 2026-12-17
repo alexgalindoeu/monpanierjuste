@@ -86,12 +86,21 @@
     return 'produits/' + kat[0] + '/' + kat[1][k & 31] + '/' + segment(d, i) + '/'
   }
 
-  const API = { norm, tokeny, slugify, silnik, sciezka, segment, zl, liczba }
+  function rozmiar(t) {
+    const m = /^(?:env\.\s*)?(?:(\d+)\s*[×x]\s*)?(\d+(?:[.,]\d+)?)\s*(kg|g|ml|cl|l|pièces?|pcs?\.?)(?![a-ząćęłńóśźż])/i.exec(String(t || '').trim())
+    if (!m) return null
+    const q = (m[1] ? +m[1] : 1) * parseFloat(m[2].replace(',', '.')), u = m[3].toLowerCase()
+    if (!(q > 0)) return null
+    return u === 'kg' ? { u: 'kg', q } : u === 'g' ? { u: 'kg', q: q / 1000 } : u === 'l' ? { u: 'l', q } : u === 'ml' ? { u: 'l', q: q / 1000 } : u === 'cl' ? { u: 'l', q: q / 100 } : { u: 'pièce', q }
+  }
+
+  // Silnik: sur kolumn indeksu buduje teksty do przeszukania (jednorazowo, ok. 30 ms dla 28 tys. produits).
+  const API = { norm, tokeny, slugify, silnik, sciezka, segment, zl, liczba, rozmiar }
   if (typeof module !== 'undefined') module.exports = API
   if (typeof document === 'undefined') return
   global.Szukaj = API
 
-  // ───────── Interfaz ─────────
+  // ───────── Interfejs ─────────
   const kor = document.getElementById('szk')
   if (!kor) return
   const $ = id => document.getElementById(id)
@@ -99,6 +108,9 @@
   const pillsEl = [...kor.querySelectorAll('.szk-pill')]
   const KROK = 40
   let d = null, eng = null, foto = null, ladowanie = null, filtr = 0, aktualne = [], pokazane = 0, tSug = 0, aktywna = -1, sugIdx = []
+  // Ordenar y filtrar (se guardan en la URL): wyklucz = máscara de cadenas excluidas.
+  let sortuj = '', porown = false, cmin = null, cmax = null, wyklucz = 0
+  const skrypt = document.currentScript
 
   function wczytaj() {
     if (ladowanie) return ladowanie
@@ -113,25 +125,69 @@
     foto = []
     fetch(kor.dataset.fotos).then(r => r.json()).then(f => {
       foto = f
-      for (const im of lista.querySelectorAll('img[data-i]')) { const u = fotoUrl(+im.dataset.i); if (u) { im.src = u; im.classList.remove('szk-bez') } }
+      for (const im of lista.querySelectorAll('img[data-i]')) { const u = fotoUrl(+im.dataset.i); if (u && im.classList.contains('szk-ico')) { im.src = u; im.classList.remove('szk-ico') } }
     }).catch(() => { foto = null })
   }
   const fotoUrl = i => foto && foto[i] ? d.u + foto[i] : ''
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   const home = kor.dataset.home
-  const logo = c => d.l[c] ? `<img src="${home}brands/${d.l[c]}" alt="" title="${esc(d.c[c])}" width="20" height="20">` : `<span class="szk-lg-txt">${esc(d.c[c])}</span>`
-  const lancuchy = i => d.p[i].map(e => e & 15)
+  // Productos sin foto: el icono de su categoría, como en el resto de la web (no un recuadro vacío).
+  const IKONY = (() => { try { return JSON.parse(kor.dataset.ikony || '{}') } catch { return {} } })()
+  const ikonaUrl = i => home + 'iconos/' + (IKONY[d.k[d.kk[i] >> 5][0]] || 'koszyk') + '.svg'
+  // Foto que no carga (enlace roto en la web de la cadena): también el icono de su categoría.
+  kor.addEventListener('error', e => { const im = e.target; if (im.tagName === 'IMG' && im.dataset.i && !im.classList.contains('szk-ico')) { im.src = ikonaUrl(+im.dataset.i); im.classList.add('szk-ico') } }, true)
+  const logo = c => `<img src="${home}brands/${d.l[c]}" alt="" title="${esc(d.c[c])}" width="20" height="20">`
+  const lancuchy = i => d.p[i].map(e => e & 15).filter(c => !(wyklucz & (1 << c)))
 
-  function cenaOd(i) { return eng.cena(i, filtr) }
+  // Máscara efectiva de cadenas (0 = todas): las del filtro «solo en…» menos las excluidas.
+  const WSZ = (1 << pillsEl.length) - 1
+  const maskaEf = () => (filtr || wyklucz) ? ((filtr || WSZ) & ~wyklucz) : 0
+  const bezSieci = () => (filtr || wyklucz) && !maskaEf()
+  function cenaOd(i) { return eng.cena(i, maskaEf()) }
+
+  // Placeholder corto: el largo se cortaba a 360 px.
+  wej.placeholder = 'Ex. lait, café, beurre'
+
+  // Esqueleto mientras se descarga el índice: filas vacías con la forma de un resultado (se sustituyen al llegar los datos).
+  const SZKIELET = '<li class="szk-sk" aria-hidden="true"><span class="szk-sk-f"></span><span class="szk-sk-t"><i></i><i></i></span></li>'.repeat(6)
+  const pokazSzkielet = () => { lista.innerHTML = SZKIELET; wiecej.hidden = true; lista.setAttribute('aria-busy', 'true') }
+  const ukryjSzkielet = () => { lista.removeAttribute('aria-busy'); if (lista.querySelector('.szk-sk')) lista.innerHTML = '' }
+
+  // Búsquedas recientes: sessionStorage (duran solo mientras la pestaña está abierta), como mucho 5.
+  const OST = 'szk-ostatnie', MAXOST = 5
+  const czytajOst = () => { try { const a = JSON.parse(sessionStorage.getItem(OST) || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, MAXOST) : [] } catch { return [] } }
+  const zapiszOst = a => { try { sessionStorage.setItem(OST, JSON.stringify(a.slice(0, MAXOST))) } catch {} }
+  function zapamietaj(q) {
+    q = q.trim()
+    if (!tokeny(q).length) return
+    zapiszOst([q, ...czytajOst().filter(x => norm(x) !== norm(q))])
+  }
+  const ostBox = document.createElement('div')
+  ostBox.className = 'szk-ost'; ostBox.hidden = true
+  form.appendChild(ostBox)
+  function pokazOst() {
+    const a = czytajOst()
+    if (wej.value.trim() || !a.length) { ostBox.hidden = true; return }
+    ostBox.innerHTML = '<div class="szk-ost-h"><span>Recherches récentes</span><button type="button" class="szk-ost-x" data-wyczysc>Effacer</button></div><ul>' +
+      a.map(x => `<li><button type="button" data-ost="${esc(x)}">${esc(x)}</button></li>`).join('') + '</ul>'
+    ostBox.hidden = false
+  }
+  const ukryjOst = () => { ostBox.hidden = true }
+  ostBox.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault() })
+  ostBox.addEventListener('click', e => {
+    if (e.target.closest('[data-wyczysc]')) { zapiszOst([]); ukryjOst(); wej.focus(); return }
+    const b = e.target.closest('[data-ost]')
+    if (b) { wej.value = b.dataset.ost; ukryjOst(); uruchom(wej.value, true) }
+  })
 
   function rzad(i) {
     const ch = [...new Set(lancuchy(i))], u = fotoUrl(i)
     const nazwy = ch.map(c => d.c[c]).join(', ')
     const idp = segment(d, i), nazwaLista = d.n[i] + (d.t[i] ? ' ' + d.t[i] : '')
     return `<li class="szk-item"><a href="${home}${sciezka(d, i)}"><span class="szk-ph">${u ? `<img src="${esc(u)}" data-i="${i}" alt="" width="48" height="48" loading="lazy">` : `<img data-i="${i}" alt="" width="48" height="48" loading="lazy">`}</span>` +
-      `<span class="szk-nm"><strong>${esc(d.n[i])}</strong>${d.t[i] ? `<small>${esc(d.t[i])}</small>` : ''}</span>` +
+      `<span class="szk-nm"><strong title="${esc(nazwaLista)}">${esc(d.n[i])}</strong>${d.t[i] ? `<small>${esc(d.t[i])}</small>` : ''}</span>` +
       `<span class="szk-pr"><b>dès ${zl(cenaOd(i))}</b><span class="szk-lg" aria-hidden="true">${ch.map(logo).join('')}</span><span class="szk-sr">Enseignes : ${esc(nazwy)}</span></span></a>` +
-      `<button type="button" class="lst-add" data-dodaj data-id="${esc(idp)}" data-n="${esc(nazwaLista)}" aria-pressed="${!!(global.Lista && global.Lista.ma(idp))}" aria-label="Ajouter à la liste : ${esc(nazwaLista)}">Ajouter à la liste</button></li>`
+      `<span class="kt-q" data-id="${esc(idp)}" data-n="${esc(nazwaLista)}"><button type="button" class="lst-add kt-add" data-dodaj data-id="${esc(idp)}" data-n="${esc(nazwaLista)}" aria-pressed="false" aria-label="Ajouter à la liste : ${esc(nazwaLista)}">Liste</button></span></li>`
   }
 
   function pokaz(n) {
@@ -139,39 +195,125 @@
     pokazane = Math.min(aktualne.length, od + n)
     if (!od) lista.innerHTML = ''
     lista.insertAdjacentHTML('beforeend', aktualne.slice(od, pokazane).map(rzad).join(''))
-    for (const im of lista.querySelectorAll('img:not([src])')) im.removeAttribute('loading'), im.classList.add('szk-bez')
+    if (global.Katalog) global.Katalog.sync(lista)
+    for (const im of lista.querySelectorAll('img:not([src])')) im.removeAttribute('loading'), im.src = ikonaUrl(+im.dataset.i), im.classList.add('szk-ico')
     wiecej.hidden = pokazane >= aktualne.length
     wiecej.textContent = 'Afficher plus (' + (aktualne.length - pokazane).toLocaleString('fr-FR') + ')'
   }
 
-  const sklepId = b => norm(b.textContent.trim()).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  const sklepId = b => ((b.querySelector('img')?.getAttribute('src') || b.textContent.trim()).split('/').pop() || '').split('.')[0]
   function url(q) {
     const p = new URLSearchParams()
     if (q) p.set('q', q)
     const s = pillsEl.filter(b => filtr & (1 << +b.dataset.c)).map(sklepId)
-    if (s.length) p.set('enseigne', s.join(','))
+    if (s.length) p.set('sklep', s.join(','))
+    if (sortuj) p.set('sort', sortuj)
+    if (porown) p.set('porown', '1')
+    if (cmin != null) p.set('min', filtryEl.min.value)
+    if (cmax != null) p.set('max', filtryEl.max.value)
+    const bez = [...filtryEl.querySelectorAll('input[name=bez]:checked')].map(b => b.value)
+    if (bez.length) p.set('bez', bez.join(','))
     return location.pathname + (p.toString() ? '?' + p : '')
+  }
+
+  // ── ordenar y filtrar ──
+  const zlNum = v => { const x = parseFloat(String(v).replace(',', '.')); return isFinite(x) && x >= 0 ? x : null }
+  const filtryAktywne = () => !!(porown || cmin != null || cmax != null || wyklucz)
+  // Precio por kg, l o unidad: del tamaño del producto (o de uno que aparezca en el nombre). null si no se puede calcular.
+  function jednostkowa(i, cena) {
+    let r = rozmiar(d.t[i])
+    if (!r) { const m = /(\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l)(?![a-ząćęłńóśźż]))/i.exec(d.n[i]); r = m && rozmiar(m[1]) }
+    return r ? { u: r.u, v: cena / r.q } : null
+  }
+  const RANGA = { kg: 0, l: 1, szt: 2 }
+  // Aplica «solo comparables», rango de precio y orden sobre los índices ya ordenados por relevancia (el empate conserva esa relevancia).
+  function zastosuj(idx) {
+    if (!sortuj && !filtryAktywne()) return idx
+    const mk = maskaEf(), out = []
+    for (const i of idx) {
+      let lo = 1e9, hi = 0, n = 0
+      for (const e of d.p[i]) if (!mk || mk & (1 << (e & 15))) { const v = e >> 4; n++; if (v < lo) lo = v; if (v > hi) hi = v }
+      if (!n || (porown && n < 2)) continue
+      if (cmin != null && lo < Math.round(cmin * 100)) continue
+      if (cmax != null && lo > Math.round(cmax * 100)) continue
+      out.push({ i, o: out.length, zl: n > 1 ? hi - lo : 0, pct: n > 1 && hi ? (hi - lo) / hi : 0, j: sortuj === 'jedn' ? jednostkowa(i, lo) : null })
+    }
+    if (sortuj === 'zl') out.sort((a, b) => b.zl - a.zl || a.o - b.o)
+    else if (sortuj === 'pct') out.sort((a, b) => b.pct - a.pct || a.o - b.o)
+    else if (sortuj === 'jedn') out.sort((a, b) => (!a.j - !b.j) || (a.j && (RANGA[a.j.u] - RANGA[b.j.u] || a.j.v - b.j.v)) || a.o - b.o)
+    return out.map(x => x.i)
+  }
+  const filtryEl = document.createElement('form')
+  filtryEl.className = 'kt-filtry szk-filtry'; filtryEl.hidden = true
+  filtryEl.setAttribute('aria-label', 'Tri et filtres')
+  filtryEl.innerHTML = '<label class="kt-f"><span>Trier par</span><select name="sort"><option value="">Pertinence</option><option value="zl">Économie (€)</option><option value="pct">Économie (%)</option><option value="jedn">Prix unitaire</option></select></label>' +
+    '<label class="kt-f kt-f-chk"><input type="checkbox" name="porown"><span>Produits comparables uniquement</span></label>' +
+    '<fieldset class="kt-f kt-f-cena"><legend>Prix (€)</legend><input type="number" name="min" inputmode="decimal" min="0" step="0.01" placeholder="min" aria-label="Prix minimum (€)"><span aria-hidden="true">–</span><input type="number" name="max" inputmode="decimal" min="0" step="0.01" placeholder="max" aria-label="Prix maximum (€)"></fieldset>' +
+    '<details class="kt-f kt-f-bez"><summary>Exclure des enseignes</summary><div class="kt-bez">' +
+    pillsEl.map(b => '<label><input type="checkbox" name="bez" value="' + esc(sklepId(b)) + '" data-c="' + b.dataset.c + '"><span>' + (b.querySelector('img') ? '<img src="' + esc(b.querySelector('img').getAttribute('src')) + '" alt="" width="18" height="18">' : '') + esc(b.textContent.trim()) + '</span></label>').join('') + '</div></details>' +
+    '<button type="button" class="kt-f-reset" data-reset hidden>Réinitialiser les filtres</button>'
+  if (pillsEl.length) pillsEl[0].parentNode.after(filtryEl)
+  function odczytajFiltry() {
+    sortuj = filtryEl.sort.value; porown = filtryEl.porown.checked
+    cmin = zlNum(filtryEl.min.value); cmax = zlNum(filtryEl.max.value)
+    wyklucz = 0; let n = 0
+    for (const b of filtryEl.querySelectorAll('input[name=bez]')) if (b.checked) { wyklucz |= 1 << +b.dataset.c; n++ }
+    filtryEl.querySelector('[data-reset]').hidden = !(sortuj || filtryAktywne())
+    filtryEl.querySelector('summary').textContent = n ? 'Exclure des enseignes (' + n + ')' : 'Exclure des enseignes'
+  }
+  function zmianaFiltrow() {
+    odczytajFiltry()
+    const q = wej.value.trim()
+    history.replaceState(null, '', url(q))
+    if (tokeny(q).length) uruchom(q, false)
+  }
+  let tFiltry = 0
+  filtryEl.addEventListener('change', zmianaFiltrow)
+  filtryEl.addEventListener('input', e => { if (e.target.type === 'number') { clearTimeout(tFiltry); tFiltry = setTimeout(zmianaFiltrow, 250) } })
+  filtryEl.addEventListener('submit', e => e.preventDefault())
+  filtryEl.querySelector('[data-reset]').addEventListener('click', () => { filtryEl.reset(); zmianaFiltrow(); filtryEl.sort.focus() })
+
+  // ── posición de scroll al volver atrás (sessionStorage): se guardan el scroll y cuántos resultados se habían mostrado ──
+  const KLUCZ_Y = 'szk-y:' + location.pathname + location.search
+  let przywroc = null
+  try {
+    const tr = performance.getEntriesByType('navigation')[0].type
+    if (tr === 'back_forward' || tr === 'reload') przywroc = JSON.parse(sessionStorage.getItem(KLUCZ_Y) || 'null')
+  } catch {}
+  history.scrollRestoration = 'manual'
+  const zapiszPrzewiniecie = () => { try { sessionStorage.setItem('szk-y:' + location.pathname + location.search, JSON.stringify({ y: Math.round(scrollY), n: pokazane })) } catch {} }
+  addEventListener('pagehide', zapiszPrzewiniecie)
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a[href]')) zapiszPrzewiniecie() }, true)
+  function przywrocPrzewiniecie() {
+    if (!przywroc) return
+    const r = przywroc; przywroc = null
+    if (r.n > pokazane) pokaz(Math.min(r.n, aktualne.length) - pokazane)
+    requestAnimationFrame(() => scrollTo(0, r.y))
   }
 
   async function uruchom(q, zapis) {
     q = q.trim()
     zamknij()
     if (zapis) history.replaceState(null, '', url(q))
-    if (!tokeny(q).length) { aktualne = []; pokazane = 0; lista.innerHTML = ''; wiecej.hidden = true; status.textContent = q ? 'Saisissez le nom ou la marque d’un produit.' : ''; return }
-    if (!d) status.textContent = 'Chargement de la base de produits…'
-    try { await wczytaj() } catch { status.textContent = 'Impossible de charger la base de produits. Rechargez la page et réessayez.'; return }
-    if (wej.value.trim() !== q) return // el usuario ya ha escrito otra cosa
-    aktualne = eng.szukaj(q, filtr); pokazane = 0
+    filtryEl.hidden = !tokeny(q).length
+    if (!tokeny(q).length) { aktualne = []; pokazane = 0; lista.innerHTML = ''; wiecej.hidden = true; status.textContent = q ? 'Saisissez un nom ou une marque.' : ''; return }
+    if (!d) { status.textContent = 'Chargement du catalogue…'; pokazSzkielet() }
+    try { await wczytaj() } catch { ukryjSzkielet(); status.textContent = 'Impossible de charger le catalogue. Actualisez la page.'; return }
+    if (wej.value.trim() !== q) return // użytkownik zdążył wpisać coś innego
+    aktualne = bezSieci() ? [] : zastosuj(eng.szukaj(q, maskaEf())); pokazane = 0
+    ukryjSzkielet()
+    if (zapis && aktualne.length) zapamietaj(q)
     status.textContent = aktualne.length
-      ? aktualne.length.toLocaleString('fr-FR') + ' ' + liczba(aktualne.length, 'produit trouvé', 'produits trouvés') + ' pour « ' + q + ' »' + (aktualne.length > 1 ? ', du plus pertinent au moins pertinent.' : '.')
-      : 'Aucun résultat pour « ' + q + ' ». Essayez un mot plus court ou seulement la marque.'
+      ? 'Résultats : ' + aktualne.length.toLocaleString('fr-FR') + ' ' + liczba(aktualne.length, 'produit', 'produits', 'produits') + ' pour « ' + q + ' »' + (aktualne.length > 1 ? ', par pertinence.' : '.')
+      : !d.n.length ? 'Le catalogue est en préparation. Aucun produit disponible pour le moment.' : 'Aucun résultat pour « ' + q + ' ». ' + (filtryAktywne() ? 'Modifiez les filtres.' : 'Essayez un mot plus court ou le nom de la marque.')
     lista.innerHTML = ''
     pokaz(KROK)
     wczytajFoto()
+    przywrocPrzewiniecie()
   }
 
-  // ── sugerencias (patrón ARIA combobox + listbox) ──
-  function zamknij() { clearTimeout(tSug); sug.hidden = true; wej.setAttribute('aria-expanded', 'false'); wej.removeAttribute('aria-activedescendant'); aktywna = -1 }
+  // ── podpowiedzi (wzorzec ARIA combobox + listbox) ──
+  function zamknij() { ukryjOst(); clearTimeout(tSug); sug.hidden = true; wej.setAttribute('aria-expanded', 'false'); wej.removeAttribute('aria-activedescendant'); aktywna = -1 }
   function ustaw(k) {
     const o = sug.children
     if (aktywna >= 0 && o[aktywna]) o[aktywna].setAttribute('aria-selected', 'false')
@@ -184,25 +326,41 @@
     if (tokeny(q).join('').length < 2) return zamknij()
     try { await wczytaj() } catch { return }
     if (wej.value.trim() !== q) return
-    sugIdx = eng.szukaj(q, filtr).slice(0, 8)
+    if (bezSieci()) return zamknij()
+    sugIdx = eng.szukaj(q, maskaEf()).slice(0, 8)
     if (!sugIdx.length) return zamknij()
     sug.innerHTML = sugIdx.map((i, k) => `<li id="szk-o${k}" role="option" aria-selected="false"><a href="${home}${sciezka(d, i)}" tabindex="-1"><span>${esc(d.n[i])}${d.t[i] ? ' <small>' + esc(d.t[i]) + '</small>' : ''}</span><b>dès ${zl(cenaOd(i))}</b></a></li>`).join('')
     sug.hidden = false; wej.setAttribute('aria-expanded', 'true'); aktywna = -1
     wej.removeAttribute('aria-activedescendant')
   }
 
-  wej.addEventListener('input', () => { clearTimeout(tSug); tSug = setTimeout(podpowiedz, 120) })
+  wej.addEventListener('input', () => { ukryjOst(); clearTimeout(tSug); tSug = setTimeout(podpowiedz, 120); if (!wej.value.trim()) pokazOst() })
   wej.addEventListener('focus', () => { wczytaj().catch(() => {}) }, { once: true })
+  // En la página del buscador el índice empieza a bajar en cuanto el navegador queda libre, sin esperar al foco.
+  ;(window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { wczytaj().catch(() => {}) })
+  wej.addEventListener('focus', pokazOst)
+  wej.addEventListener('click', pokazOst)
   wej.addEventListener('keydown', e => {
     const otwarte = !sug.hidden, n = sug.children.length
     if (e.key === 'ArrowDown') { e.preventDefault(); if (!otwarte) return podpowiedz(); ustaw(aktywna + 1 >= n ? 0 : aktywna + 1) }
     else if (e.key === 'ArrowUp') { if (!otwarte) return; e.preventDefault(); ustaw(aktywna <= 0 ? n - 1 : aktywna - 1) }
-    else if (e.key === 'Escape') { if (otwarte) { e.preventDefault(); zamknij() } }
-    else if (e.key === 'Enter' && otwarte && aktywna >= 0) { e.preventDefault(); location.href = sug.children[aktywna].querySelector('a').href }
-    else if (e.key === 'Home' || e.key === 'End') { /* cursor en el campo de texto */ }
+    else if (e.key === 'Escape') { ukryjOst(); if (otwarte) { e.preventDefault(); zamknij() } }
+    else if (e.key === 'Enter' && otwarte && aktywna >= 0) { e.preventDefault(); zapamietaj(wej.value); location.href = sug.children[aktywna].querySelector('a').href }
+    else if (e.key === 'Home' || e.key === 'End') { /* kursor w polu tekstowym */ }
   })
-  sug.addEventListener('mousedown', e => e.preventDefault()) // el campo no pierde el foco antes del clic
+  sug.addEventListener('mousedown', e => e.preventDefault()) // pole nie traci fokusu przed kliknięciem
+  sug.addEventListener('click', () => zapamietaj(wej.value))
+  // Atajo «/» (solo con ratón y teclado): enfoca el buscador, salvo que ya se esté escribiendo en un campo.
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return
+    const t = e.target, tag = t && t.tagName
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    e.preventDefault(); wej.focus(); wej.select()
+  })
   document.addEventListener('click', e => { if (!kor.contains(e.target) || (!form.contains(e.target))) zamknij() })
+  wej.addEventListener('blur', () => setTimeout(() => { if (!form.contains(document.activeElement)) ukryjOst() }, 150))
+  ostBox.addEventListener('focusout', () => setTimeout(() => { if (!form.contains(document.activeElement)) ukryjOst() }, 150))
   form.addEventListener('submit', e => { e.preventDefault(); uruchom(wej.value, true) })
 
   for (const b of pillsEl) b.addEventListener('click', () => {
@@ -213,13 +371,22 @@
   })
   wiecej.addEventListener('click', () => { const pierwszy = pokazane; pokaz(KROK); const li = lista.children[pierwszy]; if (li) li.querySelector('a').focus({ preventScroll: true }) })
 
-  // ── estado desde la dirección (?q=…&enseigne=…) ──
+  // ── stan sur adresu (?q=…&sklep=…) ──
   const prm = new URLSearchParams(location.search)
   const q0 = prm.get('q') || ''
-  const sklepy = (prm.get('enseigne') || '').split(',').filter(Boolean)
+  const sklepy = (prm.get('sklep') || '').split(',').filter(Boolean)
   if (sklepy.length) for (const b of pillsEl) {
     if (sklepy.includes(sklepId(b))) { filtr |= 1 << +b.dataset.c; b.setAttribute('aria-pressed', 'true') }
   }
+  const sortP = prm.get('sort'); if (['zl', 'pct', 'jedn'].includes(sortP)) filtryEl.sort.value = sortP
+  filtryEl.porown.checked = prm.get('porown') === '1'
+  if (zlNum(prm.get('min') || '') != null) filtryEl.min.value = prm.get('min')
+  if (zlNum(prm.get('max') || '') != null) filtryEl.max.value = prm.get('max')
+  const bezP = (prm.get('bez') || '').split(',').filter(Boolean)
+  for (const b of filtryEl.querySelectorAll('input[name=bez]')) b.checked = bezP.includes(b.value)
+  odczytajFiltry()
+  // «− N +» (katalog.js): esta página solo incluye lista.js y recherche.js, así que se carga aquí.
+  if (!global.Katalog && skrypt && skrypt.src) { const sc = document.createElement('script'); sc.src = skrypt.src.replace('recherche.js', 'katalog.js'); sc.onload = () => global.Katalog.sync(lista); document.head.append(sc) }
   wej.value = q0
   if (q0) uruchom(q0, false)
   else { try { wej.focus({ preventScroll: true }) } catch {} }

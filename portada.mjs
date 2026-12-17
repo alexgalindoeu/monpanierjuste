@@ -1,6 +1,7 @@
 // Portada (index.html) con datos reales de katalog/katalog.json. HTML estático: sin JS para el contenido.
 // pages.mjs la envuelve con la misma cabecera y pie que el resto de páginas (frame, profundidad 0).
 import { KATALOG as D, RUTA, ikona, JEDN, tiraLogos } from './katalog.mjs'
+import { indiceBuscador } from './buscador.mjs'
 import catalog from './data.js'
 // Solo cadenas cuyas promociones salen de la propia cadena (no de apps de reparto, cuyo descuento puede ser de la app).
 import { PROMO_PROPIA } from './sections-data.mjs'
@@ -127,14 +128,14 @@ export function contenidoPortada() {
   const filasBasicos = basicos()
   const html = `<section class="pt-hero" aria-labelledby="pt-h1">
   <h1 id="pt-h1">${nSieci ? `Comparez les prix dans ${nSieci}${NBSP}enseigne${nSieci > 1 ? 's' : ''}` : 'Comparez les prix des supermarchés'}</h1>
-  <form class="szk-form pt-szukaj" role="search" action="recherche/" method="get">
+  <form class="szk-form pt-szukaj" role="search" data-indeks="recherche/index.txt?v=${indiceBuscador().version}" action="recherche/" method="get">
    <label class="szk-sr" for="pt-q">Nom ou marque du produit</label>
    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
    <input id="pt-q" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex. lait, café en grains, beurre">
    <button type="submit" class="szk-go">Rechercher</button>
   </form>
   <p class="pt-chips"><span>Populaires :</span>${CHIPS.map(([q, ico]) => `<a href="recherche/?q=${encodeURIComponent(q)}"><img src="iconos/${ico}.svg" width="22" height="22" alt="">${esc(q)}</a>`).join('')}</p>
-  ${total ? `<p class="pt-ufamy">≈${NBSP}${totalTxt}${NBSP}produits · prix mis à jour chaque semaine</p>` : '<p class="pt-ufamy">Prix mis à jour chaque semaine</p>'}
+  ${total ? `<p class="pt-ufamy">≈${NBSP}${totalTxt}${NBSP}produits · prix mis à jour chaque semaine</p>` : '<p class="pt-ufamy">Catalogue en préparation · <a href="liste/">Créer ma liste de courses →</a></p>'}
   <p class="pt-strefa" id="pt-strefa"><a href="zone/">Choisir votre département</a></p>
  </section>
  ${tiraLogos('')}
@@ -159,9 +160,11 @@ export function contenidoPortada() {
  <section class="pt-bloque pt-jak" aria-labelledby="pt-h-jak">
   <div class="pt-cab"><h2 id="pt-h-jak">Comment ça marche</h2><a href="comment-ca-marche/">En savoir plus →</a></div>
   <ol class="pt-kroki">
-   <li><b>Nous relevons les prix de plusieurs enseignes</b><span>Nous mettons côte à côte les prix des mêmes produits dans plusieurs enseignes pour que vous voyiez tout de suite où c’est moins cher.</span></li>
+   ${total ? `<li><b>Nous relevons les prix de plusieurs enseignes</b><span>Nous mettons côte à côte les prix des mêmes produits dans plusieurs enseignes pour que vous voyiez tout de suite où c’est moins cher.</span></li>
    <li><b>Nous les mettons à jour chaque semaine</b><span>Les prix sont actualisés une fois par semaine pour que la comparaison soit la plus à jour possible.</span></li>
-   <li><b>Gardez en tête les écarts</b><span>Les prix sont indicatifs et peuvent varier selon le magasin et la ville.</span></li>
+   <li><b>Gardez en tête les écarts</b><span>Les prix sont indicatifs et peuvent varier selon le magasin et la ville.</span></li>` : `<li><b>Préparez votre liste</b><span>Ajoutez vos articles un par un ou collez une liste complète.</span></li>
+   <li><b>Partagez vos courses</b><span>Envoyez une copie par lien, sans créer de compte.</span></li>
+   <li><b>En magasin</b><span>Activez le mode courses et cochez vos achats au fil des rayons.</span></li>`}
   </ol>
  </section>`
   return { title, description, head, html, realne: true, section: 'start', portada: true }

@@ -1,4 +1,4 @@
-# On achète quoi ? (onachetquoi.fr)
+# On achète quoi ? (onachetequoi.fr)
 
 Comparador de precios de supermercados en Francia. Web estática generada con Node 24, sin dependencias. Tiene la misma estructura que el comparador polaco (cenakoszyka), pero **sin datos**: no hay cadenas, productos, logos ni artículos todavía. Todas las páginas se generan igual con el catálogo vacío.
 
@@ -6,7 +6,7 @@ Comparador de precios de supermercados en Francia. Web estática generada con No
 
 - Vista previa local: `iniciar.cmd` (o `node server.mjs 4188`) y abre http://127.0.0.1:4188/.
 - Pruebas: `node test-poradniki.mjs`, `node test-buscador.mjs` y `node test-pages.mjs` (esta última genera `dist/` con `build.mjs` y comprueba todos los enlaces).
-- Publicación: `.github/workflows/pages.yml` ejecuta las pruebas, genera `dist/` y lo publica en GitHub Pages en cada push a `main`. `CNAME` apunta a `onachetquoi.fr`.
+- Publicación: `.github/workflows/pages.yml` ejecuta las pruebas, genera `dist/` y lo publica en GitHub Pages en cada push a `main`. `CNAME` apunta a `onachetequoi.fr`.
 
 ## Datos (lo que hay que rellenar)
 
@@ -47,10 +47,10 @@ Claves de `localStorage` (no hay cookies ni analítica): `liste-v1` (lista de la
 
 Todo depende de una constante en `seo.mjs`:
 
-- `LANZADO = false` (por defecto): noindex en todas las páginas, canonical absoluto a `https://onachetquoi.fr/`, `robots.txt` con `Allow: /` y **sin** línea Sitemap. Los sitemaps se generan igualmente en `dist/`.
-- `LANZADO = true`: se quita el noindex (salvo `recherche/` y `liste/`, que quedan en noindex,follow, y `guides/theme/`) y `robots.txt` declara `Sitemap: https://onachetquoi.fr/sitemap.xml`.
+- `LANZADO = false` (por defecto): noindex en todas las páginas, canonical absoluto a `https://onachetequoi.fr/`, `robots.txt` con `Allow: /` y **sin** línea Sitemap. Los sitemaps se generan igualmente en `dist/`.
+- `LANZADO = true`: se quita el noindex (salvo `recherche/` y `liste/`, que quedan en noindex,follow, y `guides/theme/`) y `robots.txt` declara `Sitemap: https://onachetequoi.fr/sitemap.xml`.
 
-Pasos: poner `LANZADO = true`, `node build.mjs`, publicar `dist/`, dar de alta `sitemap.xml` en Search Console y Bing Webmaster, y (opcional) crear la clave de IndexNow según `narzedzia/indexnow.mjs`. `DOMINIO_PROPIO` en `seo.mjs` está en `false` mientras la web se sirve en `alexgalindoeu.github.io/monpanierjuste/` (repo `alexgalindoeu/monpanierjuste`); ponlo en `true` cuando onachetquoi.fr apunte a GitHub Pages.
+Pasos: poner `LANZADO = true`, `node build.mjs`, publicar `dist/`, dar de alta `sitemap.xml` en Search Console y Bing Webmaster, y (opcional) crear la clave de IndexNow según `narzedzia/indexnow.mjs`. `DOMINIO_PROPIO` en `seo.mjs` está en `false` mientras la web se sirve en `alexgalindoeu.github.io/monpanierjuste/` (repo `alexgalindoeu/monpanierjuste`); ponlo en `true` cuando onachetequoi.fr apunte a GitHub Pages.
 
 `build.mjs` genera además `sitemap.xml` (índice), `sitemaps/sections.xml`, `sitemaps/guides.xml`, `sitemaps/guides-news.xml`, `sitemaps/produits-N.xml` (máx. 45 000 URL cada uno), `404.html`, `llms.txt` y `manifest.webmanifest`.
 

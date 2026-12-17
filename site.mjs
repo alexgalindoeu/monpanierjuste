@@ -12,7 +12,7 @@ import { KATALOG } from './katalog.mjs'
 //   adresse   → domicilio postal (opcional; necesario si hay actividad económica, p. ej. anuncios)
 //   nif       → NIF/identificación fiscal (opcional; misma salvedad)
 //   hebergeur → nombre y dirección del alojamiento (obligatorio en las mentions légales francesas)
-export const TITULAIRE = { nom: '', email: 'contact@onachetquoi.fr', pays: 'Espagne', adresse: '', nif: '', hebergeur: 'GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis' }
+export const TITULAIRE = { nom: '', email: 'contact@onachetequoi.fr', pays: 'Espagne', adresse: '', nif: '', hebergeur: 'GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis' }
 
 export const LEGAL_PAGES = {
   method: 'comment-ca-marche/',

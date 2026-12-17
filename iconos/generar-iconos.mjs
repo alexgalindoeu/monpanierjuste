@@ -184,8 +184,8 @@ if (process.argv.includes("--png")) {
   const NAV = CANDIDATOS.find(p => existsSync(p));
   if (!NAV) { console.error("No encuentro Edge ni Chrome: indica la ruta con NAVEGADOR=…"); process.exit(1); }
   const fav = readFileSync(join(RAIZ, "favicon.svg"), "utf8").trim();
-  const tmp = join(tmpdir(), "onachetquoi-icono.html");
-  const perfil = join(tmpdir(), "onachetquoi-capturas");
+  const tmp = join(tmpdir(), "onachetequoi-icono.html");
+  const perfil = join(tmpdir(), "onachetequoi-capturas");
   const icono = (lado, salida, margen = 0) => {
     const dentro = Math.round(lado * (1 - 2 * margen));
     writeFileSync(tmp, `<!doctype html><style>html,body{margin:0;width:${lado}px;height:${lado}px;overflow:hidden;background:${margen ? VERDE : "transparent"};display:grid;place-items:center}svg{width:${dentro}px;height:${dentro}px;display:block}</style>${fav}`);
