@@ -84,7 +84,7 @@ function storePages() {
       ['Quelles enseignes comparez-vous ?', chains.length ? `${listaY(chains.map(x => x.n))}. Nous ajouterons d’autres enseignes dès que nous aurons des prix fiables et publics.` : 'Nous ajoutons les enseignes au fur et à mesure que nous disposons de prix fiables et publics.'],
       ['Les prix sont-ils exacts ?', 'Les prix sont indicatifs et peuvent varier selon le magasin et la ville. Nous les mettons à jour chaque semaine ; le prix exact se vérifie toujours en magasin.'],
       ['Pourquoi certaines enseignes ont-elles peu de produits ?', 'Nous affichons uniquement les produits dont le prix est publié sur des pages accessibles à tous. Certaines enseignes ne publient en ligne qu’une partie de leur offre.'],
-      ['Comment reconnaissez-vous le même produit d’une enseigne à l’autre ?', 'Grâce au code-barres (EAN). À défaut, par le nom et le poids ou le volume. Nous comparons ainsi exactement le même produit, et non un produit similaire.']
+      ['Comment reconnaissez-vous le même produit d’une enseigne à l’autre ?', 'Grâce au code-barres (EAN). Sans code-barres, les relevés restent séparés par magasin. Nous comparons ainsi exactement le même produit, et non un produit similaire.']
     ])
     pages.push({ path: 'enseignes/', title: 'Les enseignes que nous comparons', section: 'enseignes', realne: true,
       description: chains.length ? `Prix et promotions dans ${count(chains.length, 'enseigne', 'enseignes')}, dont ${chains.slice(0, 4).map(x => x.n).join(', ')}. Trouvez où c’est le moins cher.` : 'Les enseignes de supermarchés que nous comparons : prix, promotions et produits les moins chers.',

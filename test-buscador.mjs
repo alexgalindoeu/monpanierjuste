@@ -128,4 +128,14 @@ t('indices de magasins, départements et montants par point de vente',()=>{
  assert.equal(parId.size,Object.keys(j.magasins||{}).length)
  for(const [id,n] of parId) assert.equal(n,j.magasins[id].total)
 })
+
+
+t('los productos al peso no se cruzan entre tiendas',()=>{
+ for (const p of KATALOG.productos.filter(p=>String(p[6]).startsWith('vrac-'))){
+   assert.equal(p[7],'')
+   assert.equal(p[9].length,1)
+   assert.ok(['kg','piece'].includes(p[4]))
+   assert.equal(p[9][0][1][0],p[9][0][1][1])
+ }
+})
 console.log(n,'pruebas')
