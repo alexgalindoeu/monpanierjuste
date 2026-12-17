@@ -21,7 +21,7 @@ export function indiceBuscador() {
       const pa = D.productos[a], pb = D.productos[b]
       return Object.keys(pb[5]).length - Object.keys(pa[5]).length || pa[0].localeCompare(pb[0], 'fr') || a - b
     })
-  const n = [], t = [], k = [], r = [], p = [], f = [], dep = []
+  const n = [], t = [], k = [], r = [], p = [], f = [], dep = [], local = []
   const slugify = s => s.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
   for (const i of orden) {
     const x = D.productos[i]
@@ -35,17 +35,18 @@ export function indiceBuscador() {
     n.push(x[0]); t.push(!x[1] || sinEsp(x[0]).includes(sinEsp(x[1])) ? '' : x[1])
     k.push(x[2] * 32 + x[3])
     r.push(seg.startsWith(slug + '-') ? seg.slice(slug.length + 1) : '=' + seg)
-    // Un entero por cadena: precio en céntimos * 16 + índice de cadena.
+    // Un entero por cadena: precio en céntimos * 256 + índice de cadena.
+    local.push((x[9]||Object.entries(x[5])).map(([c,v])=>[v[8],v[0]*256+Number(c),v[6]]))
     dep.push(Object.fromEntries(Object.entries(x[5]).map(([c,v])=>[c,v[8]||""])))
-    p.push(Object.entries(x[5]).map(([c, v]) => v[0] * 32 + Number(c)).sort((a, b) => a - b))
+    p.push(Object.entries(x[5]).map(([c, v]) => v[0] * 256 + Number(c)).sort((a, b) => a - b))
     f.push(x[8] && x[8].startsWith(FOTO_PREFIJO) ? x[8].slice(FOTO_PREFIJO.length) : '')
   }
   const cadenas = D.cadenas.map(c => c.n)
   const indeks = JSON.stringify({
-    fecha: D.fecha, u: FOTO_PREFIJO.replace(...FOTO_MINI),
+    magasins:D.magasins, fecha: D.fecha, u: FOTO_PREFIJO.replace(...FOTO_MINI),
     c: cadenas, l: cadenas.map(c => catalog.brandFiles[c] || ''),
     k: D.cats.map(c => [c.s, c.subs.map(s => s.s)]),
-    n, t, kk: k, r, p, dep
+    n, t, kk: k, r, p, dep, local
   })
   const fotos = JSON.stringify(f)
   const version = createHash('sha1').update(indeks).update(fotos).digest('hex').slice(0, 8)

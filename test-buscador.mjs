@@ -8,7 +8,7 @@ const S=createRequire(import.meta.url)('./recherche.js')
 let n=0;const t=(titulo,fn)=>{fn();n++;console.log('ok',titulo)}
 
 // Índice de mentira con la misma forma que recherche/index.txt.
-const precios=(...l)=>l.map(([c,g])=>g*32+c).sort((a,b)=>a-b)
+const precios=(...l)=>l.map(([c,g])=>g*256+c).sort((a,b)=>a-b)
 const d={fecha:'2026-12-14',c:['Enseigne A','Enseigne B','Enseigne C'],l:['','',''],
  k:[['cremerie-oeufs',['lait','beurre']],['epicerie',['cafe']]],
  n:['Lait demi-écrémé 1 l','Lait entier bio 1 l','Beurre doux 250 g','Café en grains 1 kg','Café moulu 250 g','Crème fraîche épaisse'],
@@ -97,10 +97,35 @@ t('prix différenciés au-delà de seize enseignes',()=>{
    const ref=byPath.get(S.sciezka(j,i))
    assert.ok(ref)
    for(const e of j.p[i]){
-     const v=ref[5][e & 31]
-     assert.equal(e>>5,v[0])
-     assert.equal(j.dep[i][e&31],v[8]||'')
+     const v=ref[5][e & 255]
+     assert.equal(e>>8,v[0])
+     assert.equal(j.dep[i][e&255],v[8]||'')
    }
  }
+})
+
+
+t('même enseigne, deux magasins et une quantité multiple',()=>{
+ const d={magasins:{1:{n:'A',ville:'Nice'},2:{n:'A',ville:'Lyon'}},local:[[['06',100*256+35,1],['69',125*256+35,2]],[['69',50*256+35,2]]]}
+ const l=[{id:'a',q:2},{id:'b',q:1}], idx=new Map([['a',0],['b',1]])
+ assert.deepEqual(liste.parMagasin(d,l,idx).map(x=>[x.id,x.n,x.total]),[[2,2,300],[1,1,200]])
+ assert.equal(liste.parMagasin(d,l,idx,'06').length,1)
+})
+
+t('indices de magasins, départements et montants par point de vente',()=>{
+ const j=JSON.parse(ib.indeks), parId=new Map()
+ for(const rows of j.local){
+   const visites = new Set()
+   for(const [dep,offre,id] of rows){
+     assert.ok(!visites.has(id))
+     visites.add(id)
+     assert.equal(j.magasins[id].dep,dep)
+     assert.equal(j.c[offre&255],j.magasins[id].n)
+     assert.ok((offre>>8)>0)
+     parId.set(id,(parId.get(id)||0)+1)
+   }
+ }
+ assert.equal(parId.size,Object.keys(j.magasins||{}).length)
+ for(const [id,n] of parId) assert.equal(n,j.magasins[id].total)
 })
 console.log(n,'pruebas')

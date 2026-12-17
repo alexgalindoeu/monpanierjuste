@@ -8,13 +8,18 @@ const accept=new Set("E.Leclerc|Super U|Intermarché|Carrefour City|Biocoop|Mono
 const valid=s=>/^\d{13}$/.test(s)&&[...s].reduce((a,c,i)=>a+Number(c)*(i%2?3:1),0)%10===0
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim()
 const observations=new Map()
+const commerces=new Set(['convenience','supermarket','mall','organic','frozen_food','greengrocer','grocery'])
+const independants=new Set(['3 ptits pois','Supermarché International','Super Panda','Audema (Bio)','Chen Market','Supercoop','Istanbul Market','La Louve','BioDici'])
 for(const line of readFileSync(file,'utf8').trim().split(/\r?\n/)){
- const x=JSON.parse(line),n=aliases[x.brand_loc]||x.brand_loc,age=(Date.parse(today)-Date.parse(x.date))/86400000
- if(!accept.has(n)||!(age>=0&&age<30)||!valid(x.code)||!x.city||!Number.isInteger(x.loc)||x.discounted!==false||x.per||!(x.price>=0.05&&x.price<=150))continue
+ const x=JSON.parse(line)
+ const magasin=x.brand_loc || (commerces.has(x.kind) ? clean(x.shop_name) : '')
+ const n=magasin==='Satoriz Échirolles'?'Satoriz':aliases[magasin]||magasin
+ const age=(Date.parse(today)-Date.parse(x.date))/86400000
+ if((!accept.has(n)&&!independants.has(n))||!(age>=0&&age<30)||!valid(x.code)||!x.city||!Number.isInteger(x.loc)||x.discounted!==false||x.per||!(x.price>=0.05&&x.price<=150))continue
  let name=clean(x.name)
  if(name.length>6&&name===name.toUpperCase())name=name[0]+name.slice(1).toLowerCase()
  if(name.length<3||name.length>130||/[<>]/.test(name+x.city)||!/[a-zÀ-ÿ]/i.test(name)||/^(produit inconnu|test|unknown|sans nom)$/i.test(name))continue
- const key=x.code+'|'+n,prev=observations.get(key)
+ const key=x.code+'|'+x.loc,prev=observations.get(key)
  if(prev&&(prev.date>x.date||prev.date===x.date&&prev.loc<=x.loc))continue
  const photo=/^https:\/\/images\.openfoodfacts\.org\/images\/products\/[\w./-]+\.jpg$/.test(x.photo)?x.photo:''
  observations.set(key,{n,name,photo,id:x.id,dep:zones.codes[x.pc]||'',lat:x.lat,lon:x.lon,date:x.date,loc:x.loc,city:clean(x.city),code:x.code,price:Math.round(100*x.price),qty:x.qty,unit:x.unit,brand:clean(x.brand).split(',')[0]})
@@ -24,7 +29,7 @@ if(!rows.length)throw Error('Sin observaciones válidas')
 const counts=new Map()
 for(const x of rows)counts.set(x.n,(counts.get(x.n)||0)+1)
 const cadenas=[...counts].sort((a,b)=>b[1]-a[1]).map(([n])=>({n}))
-if(cadenas.length>31)throw Error('Demasiadas cadenas para la máscara de búsqueda')
+if(cadenas.length>256)throw Error('Demasiadas cadenas para la máscara de búsqueda')
 const groups=[
  ['Boissons','Eaux et jus',/\b(eau|eaux|jus|nectar|soda|limonade|cola|boisson|sirop|smoothie)\b/i],
  ['Boissons','Cafés et thés',/café|thé |infusion|tisane/i],
@@ -52,7 +57,11 @@ for(const x of rows){
  items.set(x.code,[x.name,[brand,q].filter(Boolean).join(' · '),cats.indexOf(cat),cat.subs.findIndex(s=>s.n===b),u,{},x.code,x.code,x.photo])
  }
  const p=items.get(x.code),k=cadenas.findIndex(c=>c.n===x.n)
- p[5][k]=[x.price,p[4]&&x.qty>0&&x.unit===(p[4]==='kg'?'g':'ml')?Math.round(x.price*1000/x.qty):0,0,'',x.date,x.city,x.loc,x.id,x.dep]
+ const prix=[x.price,p[4]&&x.qty>0&&x.unit===(p[4]==='kg'?'g':'ml')?Math.round(x.price*1000/x.qty):0,0,'',x.date,x.city,x.loc,x.id,x.dep]
+ // La ficha conserva cada punto de venta. Para la vista por enseña, usar solo el último precio.
+ if(!p[5][k]) p[5][k]=prix
+ if(!p[9]) p[9]=[]
+ p[9].push([k,prix])
 }
 const productos=[...items.values()]
 const magasins={}

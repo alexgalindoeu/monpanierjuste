@@ -13,7 +13,7 @@ for(const [c,repo] of [[1,'onachetequoi']]){
  const base='./dist'+'/'
  const paths=pages(),titles=new Set(),checked=new Set()
  // Informativas (6: comment-ca-marche, questions, a-propos, confidentialite, conditions-generales, cookies) + secciones (enseignes, prix, catálogo) + recherche, liste y zone (3). La portada va aparte.
- assert.equal(paths.size,6+SECTION_COUNT+3+PORADNIKI_COUNT+GAZETKI_COUNT)
+ assert.equal(paths.size,6+Object.keys(KATALOG?.magasins||{}).length+SECTION_COUNT+3+PORADNIKI_COUNT+GAZETKI_COUNT)
  for(const route of ['',...paths.keys()]){
   const html=await readFile(base+route+'index.html','utf8')
   // Antes del lanzamiento todo es noindex; después, solo recherche/ y liste/ (ver seo.mjs).

@@ -50,7 +50,7 @@
       const brak = []
       for (const { it, i } of znane) {
         let cena = null
-        for (const e of d.p[i]) if ((e & 31) === c) { const v = e >> 5; if (cena === null || v < cena) cena = v }
+        for (const e of d.p[i]) if ((e & 255) === c) { const v = e >> 8; if (cena === null || v < cena) cena = v }
         if (cena === null) brak.push(it); else { suma += cena * it.q; ma++ }
       }
       if (!ma) continue
@@ -116,7 +116,7 @@
   // Cena najtańszej oferty produitu w sieci c (w groszach) albo null.
   function cenaW(d, i, c) {
     let v = null
-    for (const e of d.p[i]) if ((e & 31) === c) { const p = e >> 5; if (v === null || p < v) v = p }
+    for (const e of d.p[i]) if ((e & 255) === c) { const p = e >> 8; if (v === null || p < v) v = p }
     return v
   }
   // Lista jako tekst do wklejenia (wiadomość, notatka). Gdy znamy sieć (w), produits sur jej cenami są pod nagłówkiem sieci.
@@ -147,7 +147,23 @@
   }
   const parsujTekst = s => String(s).split(/\r?\n/).map(parsujLinie).filter(x => /[\p{L}\d]/u.test(x.tekst)).slice(0, 100)
 
-  const API = { KLUCZ, czytaj, dodaj, usun, zmien, ma, oblicz, zl, kodujLink, dekodujLink, polacz, tekst, parsujLinie, parsujTekst, cenaW }
+  // Los totales de tienda nunca combinan observaciones de establecimientos distintos.
+  function parMagasin(d, liste, idx, dep) {
+    const totaux = new Map()
+    for (const article of liste) {
+      const i = idx.get(article.id)
+      for (const [zone, prix, id] of d.local?.[i] || []) {
+        const m = d.magasins[id]
+        if (!m || (dep && zone !== dep)) continue
+        if (!totaux.has(id)) totaux.set(id,{id,nom:m.n,ville:m.ville,total:0,n:0})
+        const ligne = totaux.get(id)
+        ligne.total += (prix >> 8) * article.q
+        ligne.n++
+      }
+    }
+    return [...totaux.values()].sort((a,b)=>b.n-a.n||a.total-b.total)
+  }
+  const API = { parMagasin, KLUCZ, czytaj, dodaj, usun, zmien, ma, oblicz, zl, kodujLink, dekodujLink, polacz, tekst, parsujLinie, parsujTekst, cenaW }
   if (typeof module !== 'undefined') module.exports = API
   if (typeof document === 'undefined') return
   global.Lista = API
@@ -295,7 +311,13 @@
       ? `<p class="lst-lead">Le moins cher : <strong>${esc(d.c[r.naj.c])}</strong>, ${zl(r.naj.suma)} pour la liste complète.</p>`
       : '<p class="lst-lead">Aucune enseigne ne dispose de relevés pour la liste complète.</p>'
     const dat = d.fecha ? new Date(d.fecha + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
-    return `<h2 class="lst-h2">Comparaison des enseignes</h2>${podsumowanie}` +
+    let zone = null
+    try { zone = JSON.parse(localStorage.getItem('zone-v1')) } catch {}
+    const magasins = parMagasin(d,l,idx,zone?.s)
+    const local = `<h2 class="lst-h2">Par magasin${zone?.n?' · '+esc(zone.n):''}</h2>
+      <p class="note">Les prix de chaque ligne proviennent d’un seul magasin. Les dates peuvent varier. <a href="${home}zone/">Changer de zone</a></p>
+      ${magasins.length ? `<div class="kt-wrap"><table class="kt"><thead><tr><th>Magasin</th><th>Articles connus</th><th>Montant</th></tr></thead><tbody>${magasins.map(m=>`<tr><th scope="row"><a href="${home}magasins/${m.id}/">${esc(m.nom)} · ${esc(m.ville)}</a></th><td>${m.n} / ${l.length}</td><td>${zl(m.total)}${m.n<l.length?'<small>partiel</small>':''}</td></tr>`).join('')}</tbody></table></div>` : '<p>Aucun relevé dans cette zone pour ces articles.</p>'}`
+    return local + `<h2 class="lst-h2">Comparaison des enseignes</h2>${podsumowanie}` +
       grupy.map(([t, a]) => `<h3 class="lst-h3">${t}</h3><ol class="lst-chains">${a.map(w => karta(w, r.naj)).join('')}</ol>`).join('') +
       `<p class="note">Estimation sur toute la France, sans filtre de zone, à partir de relevés de magasins et de dates différents. Vérifiez le détail sur chaque fiche.${dat ? ' Dernier relevé du ' + dat + '.' : ''}</p>`
   }
@@ -312,7 +334,7 @@
       const i = idx.get(x.id)
       if (i === undefined) continue
       let m = Infinity
-      for (const e of d.p[i]) m = Math.min(m, e >> 5)
+      for (const e of d.p[i]) m = Math.min(m, e >> 8)
       if (m < Infinity) o[x.id] = m
     }
     const s = JSON.stringify(o)

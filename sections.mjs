@@ -119,7 +119,7 @@ function storePages() {
       <p class="lst-row"><button type="button" class="ul-add" data-siec-ulub="${esc(n)}" aria-pressed="false">Mon enseigne préférée</button></p>
       <p class="lede">${count(st.mine.length, 'produit', 'produits')} avec un prix ${loc}${st.shared.length ? `, dont ${count(st.shared.length, 'produit', 'produits')} à comparer avec d’autres enseignes` : '. Aucun n’a encore été trouvé dans une autre enseigne'}. Dernier relevé le ${dateText(st.mine.map(p=>p[5][k][4]).filter(Boolean).sort().at(-1)||K.fecha)}.</p>
       <p class="note">${sourceNote()}</p>
-      <details><summary>Magasins observés</summary><ul>${Object.entries(K.magasins||{}).filter(([,m])=>m.n===n).map(([id,m])=>`<li><a href="https://prices.openfoodfacts.org/locations/${id}">${esc(m.ville)}</a> · ${dateText(m.date)} · ${m.total} relevé${m.total>1?'s':''}</li>`).join('')}</ul></details>
+      <details><summary>Magasins observés</summary><ul>${Object.entries(K.magasins||{}).filter(([,m])=>m.n===n).map(([id,m])=>`<li><a href="../../magasins/${id}/">${esc(m.ville)}</a> · ${dateText(m.date)} · ${m.total} relevé${m.total>1?'s':''}</li>`).join('')}</ul></details>
       <nav class="section-links" aria-label="Sur cette page"><a href="#rayons">Rayons</a><a href="#promotions">Promotions</a><a href="#moins-cher">Les moins chers ici</a><a href="#questions">Questions</a></nav>
       <h2 id="rayons">Produits ${loc} par rayon</h2>
       <div class="kt-subs">${st.perCat.map(({ c, n: m }) => `<a href="${home}produits/${c.s}/"><span>${esc(c.n)}</span><small>${m.toLocaleString('fr-FR')}</small></a>`).join('')}</div>

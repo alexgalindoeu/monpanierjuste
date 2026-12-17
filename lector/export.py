@@ -8,7 +8,7 @@ COPY (
  SELECT id, date, price, price_is_discounted AS discounted, price_per AS per,
  product_code AS code, product_product_name AS name, product_product_quantity AS qty,
  product_product_quantity_unit AS unit, product_brands AS brand,
- location_id AS loc, location_osm_brand AS brand_loc,
+ location_id AS loc, location_osm_brand AS brand_loc, location_osm_name AS shop_name, location_osm_tag_value AS kind,
  location_osm_address_city AS city, location_osm_address_postcode AS pc,
  product_image_url AS photo, location_osm_lat AS lat, location_osm_lon AS lon
  FROM prices

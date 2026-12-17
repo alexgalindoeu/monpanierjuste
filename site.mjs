@@ -65,7 +65,7 @@ export function faqItems() {
     ['Tenez-vous compte des promotions et des prix avec carte de fidélité ?',
      'Nous affichons le prix visible par tous les clients. Quand l’enseigne indique un prix habituel et un prix réduit, nous signalons la promotion. Les prix réservés à l’application, à un coupon ou à une carte de fidélité ne sont pas pris en compte.'],
     ['À quoi sert le choix de la zone ?',
-     'La zone est votre département. Elle permet de filtrer la carte et les résultats de recherche par département. Votre choix est enregistré uniquement dans votre navigateur. La liste de courses conserve les relevés de toute la France.'],
+     'La zone est votre département. Elle permet de filtrer la carte et les résultats de recherche par département. Votre choix est enregistré uniquement dans votre navigateur. La liste compare les magasins de votre département et propose aussi une estimation nationale par enseigne.'],
     ['D’où viennent les photos des produits ?',
      'Les photos sont affichées depuis les serveurs des magasins. Elles appartiennent à leurs propriétaires et sont données à titre indicatif : l’emballage en magasin peut être différent.'],
     ['Le site contient-il de la publicité ou des traceurs ?',
@@ -112,7 +112,7 @@ export function legalPages() {
     [LEGAL_PAGES.method, 'Comment ça marche : d’où viennent les prix', 'D’où viennent nos prix, comment nous calculons le prix au kilo ou au litre, comment nous classons les résultats et ce que nos données ne couvrent pas.',
       '<h1>Comment fonctionne On achète quoi ?</h1>' + updated +
       section('D’où viennent les prix', p(`Nous utilisons les observations publiques Open Prices (Open Food Facts), hors promotions signalées. ${quiComparons()} La date du dernier relevé est indiquée à côté des prix.`,
-        'Pour chaque code-barres et enseigne, nous conservons la dernière observation disponible dans les 30 jours précédant l’import. Les magasins et dates peuvent différer au sein du même panier. Les prix ne sont pas nationaux.')) +
+        'Pour chaque code-barres et magasin, nous conservons la dernière observation disponible dans les 30 jours précédant l’import. Les magasins et dates peuvent différer au sein du même panier. Les prix ne sont pas nationaux.')) +
       section('Prix au kilo, au litre et à la pièce', p('Nous divisons le prix du paquet par son contenu indiqué sur l’étiquette. Exemple : 1,5 l d’eau à 0,60 € revient à 0,40 € le litre. Pour les produits vendus à la pièce, comme les œufs, nous calculons le prix d’une pièce.')) +
       section('Comment nous reconnaissons le même produit d’une enseigne à l’autre', p('Par le code-barres EAN-13, après contrôle de la clé. Nous comparons ainsi exactement le même produit, et non un produit similaire.',
         'Les prix au kilo ou au litre facilitent la lecture des différents formats. Les comparaisons entre enseignes portent uniquement sur les articles avec le même code-barres.')) +

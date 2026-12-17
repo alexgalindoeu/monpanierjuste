@@ -1,3 +1,4 @@
+import {magasinsPages} from './magasins.mjs'
 import {siteFooter,legalPages} from './site.mjs'
 import {sectionPages} from './sections.mjs'
 import {paginaBuscador} from './buscador.mjs'
@@ -32,6 +33,7 @@ export function pages(){
  const add=pg=>out.set(pg.path,frame(pg.path.split('/').length-1,pg.title,pg.html,pg))
  for(const [path,title,description,html,ld] of legalPages())out.set(path,frame(1,title,'<div class="prose">'+html+'</div>',{path,description,section:path==='comment-ca-marche/'?'methode':undefined,head:ld?`<script type="application/ld+json">${JSON.stringify(ld).replaceAll('<','\\u003c')}</script>`:''}))
  for(const pg of sectionPages())add(pg)
+ for(const pg of magasinsPages())add(pg)
  for(const pg of poradnikiPages())add(pg)
  for(const pg of gazetkiPages())add(pg)
  for(const pg of [paginaBuscador(),paginaLista(),paginaStrefa()])if(pg)add(pg)

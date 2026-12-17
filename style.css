@@ -1481,3 +1481,5 @@ main .kt-wiecej[hidden]{display:none}
 .dep-grid .kt-wrap{max-height:520px;overflow:auto}
 .dep-grid circle:hover{fill:#e25e24}
 @media(max-width:760px){.dep-grid{display:block}.dep-grid svg{position:static;max-height:300px}}
+
+.dep-grid tr:target>*{background:#ffedab}.kt-releves summary{cursor:pointer;font-weight:600}.kt-releves li{margin-block:8px}

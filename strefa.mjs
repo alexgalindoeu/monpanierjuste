@@ -25,8 +25,8 @@ export function paginaStrefa() {
   const logo = s => catalog.brandFiles[s] ? `<img src="${home}brands/${catalog.brandFiles[s]}" alt="" width="18" height="18" class="kt-logo">` : ''
   const online = [...ONLINE].filter(s => sieci.includes(s))
   const magasins=Object.entries(KATALOG.magasins||{}).sort((a,b)=>a[1].ville.localeCompare(b[1].ville,'fr'))
-  const tableau=magasins.map(([id,m])=>`<tr data-dep="${esc(m.dep)}"><th scope="row"><a href="${home}${catalog.storePath(m.n)}">${esc(m.n)}</a></th><td><a href="https://prices.openfoodfacts.org/locations/${Number(id)}">${esc(m.ville)}</a></td><td>${m.total}</td><td>${m.date.split('-').reverse().join('/')}</td></tr>`).join('')
-  const carte=magasins.filter(([,m])=>m.lat>41&&m.lat<51.4&&m.lon>-5.3&&m.lon<10).map(([id,m])=>`<a href="https://prices.openfoodfacts.org/locations/${Number(id)}" data-dep="${esc(m.dep)}"><title>${esc(m.n)} · ${esc(m.ville)}</title><circle cx="${Math.round((m.lon+5.3)*37)}" cy="${Math.round((51.3-m.lat)*54)}" r="6" fill="#103e35" stroke="#fff"/></a>`).join('')
+  const tableau=magasins.map(([id,m])=>`<tr id="magasin-${id}" data-dep="${esc(m.dep)}"><th scope="row"><a href="${home}${catalog.storePath(m.n)}">${esc(m.n)}</a></th><td><a href="../magasins/${Number(id)}/">${esc(m.ville)}</a></td><td>${m.total}</td><td>${m.date.split('-').reverse().join('/')}</td></tr>`).join('')
+  const carte=magasins.filter(([,m])=>m.lat>41&&m.lat<51.4&&m.lon>-5.3&&m.lon<10).map(([id,m])=>`<a href="../magasins/${Number(id)}/" data-dep="${esc(m.dep)}"><title>${esc(m.n)} · ${esc(m.ville)}</title><circle cx="${Math.round((m.lon+5.3)*37)}" cy="${Math.round((51.3-m.lat)*54)}" r="6" fill="#103e35" stroke="#fff"/></a>`).join('')
   const tabela=magasins.length?`<div class="dep-grid"><svg viewBox="0 0 560 550" role="group" aria-label="Magasins observés en France métropolitaine"><image href="../iconos/france.svg" width="560" height="550"/>${carte}</svg><div class="kt-wrap"><table class="kt"><thead><tr><th>Enseigne</th><th>Ville</th><th>Prix relevés</th><th>Dernier relevé</th></tr></thead><tbody>${tableau}</tbody></table></div></div>`:''
   const html = `<h1>Votre zone</h1>
   <p class="lede">Choisissez votre département ou saisissez votre code postal. Votre choix reste sur cet appareil. La carte recense uniquement les points de vente avec un prix dans notre échantillon. Les magasins sans relevé restent absents de la carte.</p>
@@ -51,6 +51,9 @@ export function paginaStrefa() {
   if(zap){sel.value=zap.s;pokaz(zap.s)}
   sel.onchange=()=>{kod.value='';pokaz(sel.value)};
   // Departamento a partir del código postal: las dos primeras cifras (20 = Corse: 2A/2B; 97x = outre-mer, tres cifras).
+  const cible=/^#magasin-([0-9]+)$/.exec(location.hash)
+  const ligne=cible && document.getElementById(cible[0].slice(1))
+  if(ligne){ligne.style.display='';ligne.scrollIntoView({block:'center'})}
   kod.oninput=()=>{const v=kod.value.trim();if(v.length!==5)return;const s=D.codes[v];if(s){sel.value=s;pokaz(s)}else out.textContent='Code inconnu ou partagé entre plusieurs départements. Choisissez votre département dans la liste.'};
   document.getElementById('strefa-form').onsubmit=e=>e.preventDefault()})()</script>`
   return {

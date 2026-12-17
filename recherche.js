@@ -19,21 +19,22 @@
   // Motor: con las columnas del índice construye los textos de búsqueda (una vez, unos 30 ms para 28 000 productos).
   function silnik(d) {
     const N = d.n.length
-    const H = new Array(N), S = new Array(N), maska = new Uint32Array(N), min = new Uint32Array(N), ile = new Uint8Array(N)
+    const H = new Array(N), S = new Array(N), maska = new Array(N), min = new Uint32Array(N), ile = new Uint8Array(N)
     for (let i = 0; i < N; i++) {
       const nt = tokeny(d.n[i])
       S[i] = nt.join(' ')
       H[i] = ' ' + (d.t[i] ? nt.concat(tokeny(d.t[i])) : nt).join(' ') + ' '
-      let m = 0, lo = 1e9
-      for (const e of d.p[i]) { m |= 1 << (e & 31); lo = Math.min(lo, e >> 5) }
+      let m = 0n, lo = 1e9
+      for (const e of d.p[i]) { m |= 1n << BigInt(e & 255); lo = Math.min(lo, e >> 8) }
       maska[i] = m; min[i] = lo
-      let c = 0; for (let x = m; x; x &= x - 1) c++
+      let c = 0; for (let x = m; x; x &= x - 1n) c++
       ile[i] = c
     }
     const cena = (i, filtr) => {
+      filtr = BigInt(filtr || 0)
       if (!filtr) return min[i]
       let lo = 1e9
-      for (const e of d.p[i]) if (filtr & (1 << (e & 31))) lo = Math.min(lo, e >> 5)
+      for (const e of d.p[i]) if (filtr & (1n << BigInt(e & 255))) lo = Math.min(lo, e >> 8)
       return lo
     }
     function dopasuj(slowa, filtr) {
@@ -60,6 +61,7 @@
     }
     // Devuelve los índices de producto del mejor al peor. Si nada coincide, recorta el final de las palabras largas (plurales: «tomates» → «tomate»).
     function szukaj(q, filtr = 0) {
+      filtr = BigInt(filtr)
       const slowa = tokeny(q)
       if (!slowa.length) return []
       let w = dopasuj(slowa, filtr)
@@ -107,9 +109,9 @@
   const wej = $('szk-q'), form = $('szk-form'), sug = $('szk-sug'), lista = $('szk-list'), status = $('szk-status'), wiecej = $('szk-more')
   const pillsEl = [...kor.querySelectorAll('.szk-pill')]
   const KROK = 40
-  let d = null, eng = null, foto = null, ladowanie = null, filtr = 0, aktualne = [], pokazane = 0, tSug = 0, aktywna = -1, sugIdx = []
+  let d = null, eng = null, foto = null, ladowanie = null, filtr = 0n, aktualne = [], pokazane = 0, tSug = 0, aktywna = -1, sugIdx = []
   // Ordenar y filtrar (se guardan en la URL): wyklucz = máscara de cadenas excluidas.
-  let sortuj = '', porown = false, cmin = null, cmax = null, wyklucz = 0
+  let sortuj = '', porown = false, cmin = null, cmax = null, wyklucz = 0n
   const skrypt = document.currentScript
 
   // Un mismo código de barras puede tener observaciones de distintos departamentos.
@@ -124,7 +126,11 @@
     form.after(label)
     local.onchange = async () => {
       try { await wczytaj() } catch { local.checked = false; return }
-      d.p = local.checked ? tous.map((row,i)=>row.filter(e=>d.dep?.[i]?.[e & 31] === zone.s)) : tous
+      d.p = local.checked ? d.local.map(rows => {
+        const prix = new Map()
+        for (const [dep,offre] of rows) if (dep === zone.s && !prix.has(offre & 255)) prix.set(offre & 255, offre)
+        return [...prix.values()].sort((a,b)=>a-b)
+      }) : tous
       eng = silnik(d)
       uruchom(wej.value, false)
     }
@@ -154,10 +160,10 @@
   // Foto que no carga (enlace roto en la web de la cadena): también el icono de su categoría.
   kor.addEventListener('error', e => { const im = e.target; if (im.tagName === 'IMG' && im.dataset.i && !im.classList.contains('szk-ico')) { im.src = ikonaUrl(+im.dataset.i); im.classList.add('szk-ico') } }, true)
   const logo = c => !d.l[c] ? `<small>${esc(d.c[c])}</small>` : `<img src="${home}brands/${d.l[c]}" alt="" title="${esc(d.c[c])}" width="20" height="20">`
-  const lancuchy = i => d.p[i].map(e => e & 31).filter(c => !(wyklucz & (1 << c)))
+  const lancuchy = i => d.p[i].map(e => e & 255).filter(c => !(wyklucz & (1n << BigInt(c))))
 
   // Máscara efectiva de cadenas (0 = todas): las del filtro «solo en…» menos las excluidas.
-  const WSZ = (1 << pillsEl.length) - 1
+  const WSZ = (1n << BigInt(pillsEl.length)) - 1n
   const maskaEf = () => (filtr || wyklucz) ? ((filtr || WSZ) & ~wyklucz) : 0
   const bezSieci = () => (filtr || wyklucz) && !maskaEf()
   function cenaOd(i) { return eng.cena(i, maskaEf()) }
@@ -222,7 +228,7 @@
   function url(q) {
     const p = new URLSearchParams()
     if (q) p.set('q', q)
-    const s = pillsEl.filter(b => filtr & (1 << +b.dataset.c)).map(sklepId)
+    const s = pillsEl.filter(b => filtr & (1n << BigInt(b.dataset.c))).map(sklepId)
     if (s.length) p.set('sklep', s.join(','))
     if (sortuj) p.set('sort', sortuj)
     if (porown) p.set('porown', '1')
@@ -249,7 +255,7 @@
     const mk = maskaEf(), out = []
     for (const i of idx) {
       let lo = 1e9, hi = 0, n = 0
-      for (const e of d.p[i]) if (!mk || mk & (1 << (e & 31))) { const v = e >> 5; n++; if (v < lo) lo = v; if (v > hi) hi = v }
+      for (const e of d.p[i]) if (!mk || mk & (1n << BigInt(e & 255))) { const v = e >> 8; n++; if (v < lo) lo = v; if (v > hi) hi = v }
       if (!n || (porown && n < 2)) continue
       if (cmin != null && lo < Math.round(cmin * 100)) continue
       if (cmax != null && lo > Math.round(cmax * 100)) continue
@@ -273,8 +279,8 @@
   function odczytajFiltry() {
     sortuj = filtryEl.sort.value; porown = filtryEl.porown.checked
     cmin = zlNum(filtryEl.min.value); cmax = zlNum(filtryEl.max.value)
-    wyklucz = 0; let n = 0
-    for (const b of filtryEl.querySelectorAll('input[name=bez]')) if (b.checked) { wyklucz |= 1 << +b.dataset.c; n++ }
+    wyklucz = 0n; let n = 0
+    for (const b of filtryEl.querySelectorAll('input[name=bez]')) if (b.checked) { wyklucz |= 1n << BigInt(b.dataset.c); n++ }
     filtryEl.querySelector('[data-reset]').hidden = !(sortuj || filtryAktywne())
     filtryEl.querySelector('summary').textContent = n ? 'Exclure des enseignes (' + n + ')' : 'Exclure des enseignes'
   }
@@ -381,7 +387,7 @@
   form.addEventListener('submit', e => { e.preventDefault(); uruchom(wej.value, true) })
 
   for (const b of pillsEl) b.addEventListener('click', () => {
-    const bit = 1 << +b.dataset.c
+    const bit = 1n << BigInt(b.dataset.c)
     filtr ^= bit
     b.setAttribute('aria-pressed', String(!!(filtr & bit)))
     if (wej.value.trim()) uruchom(wej.value, true); else history.replaceState(null, '', url(''))
@@ -393,7 +399,7 @@
   const q0 = prm.get('q') || ''
   const sklepy = (prm.get('sklep') || '').split(',').filter(Boolean)
   if (sklepy.length) for (const b of pillsEl) {
-    if (sklepy.includes(sklepId(b))) { filtr |= 1 << +b.dataset.c; b.setAttribute('aria-pressed', 'true') }
+    if (sklepy.includes(sklepId(b))) { filtr |= 1n << BigInt(b.dataset.c); b.setAttribute('aria-pressed', 'true') }
   }
   const sortP = prm.get('sort'); if (['zl', 'pct', 'jedn'].includes(sortP)) filtryEl.sort.value = sortP
   filtryEl.porown.checked = prm.get('porown') === '1'
