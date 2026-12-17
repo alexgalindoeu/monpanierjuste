@@ -8,7 +8,7 @@ const S=createRequire(import.meta.url)('./recherche.js')
 let n=0;const t=(titulo,fn)=>{fn();n++;console.log('ok',titulo)}
 
 // Índice de mentira con la misma forma que recherche/index.txt.
-const precios=(...l)=>l.map(([c,g])=>g*16+c).sort((a,b)=>a-b)
+const precios=(...l)=>l.map(([c,g])=>g*32+c).sort((a,b)=>a-b)
 const d={fecha:'2026-12-14',c:['Enseigne A','Enseigne B','Enseigne C'],l:['','',''],
  k:[['cremerie-oeufs',['lait','beurre']],['epicerie',['cafe']]],
  n:['Lait demi-écrémé 1 l','Lait entier bio 1 l','Beurre doux 250 g','Café en grains 1 kg','Café moulu 250 g','Crème fraîche épaisse'],
@@ -75,7 +75,7 @@ t('tamaño del índice razonable',()=>{
  console.log('  index.txt',ib.indeks.length,'photos.txt',ib.fotos.length)
  assert.ok(ib.indeks.length<4e6) // ~40 000 productos: ~3 MB sin comprimir; se carga solo al buscar
 })
-console.log(n,'pruebas')
+
 
 const liste = createRequire(import.meta.url)('./liste.js')
 t('partage des articles libres et des quantités', () => {
@@ -89,3 +89,18 @@ t('comparaison des formats',()=>{
   assert.deepEqual(S.rozmiar('6 x 25 cl'),{u:'l',q:1.5})
   assert.deepEqual(S.rozmiar('500 g'),{u:'kg',q:0.5})
 })
+
+t('prix différenciés au-delà de seize enseignes',()=>{
+ const j=JSON.parse(ib.indeks)
+ const byPath=new Map(KATALOG.productos.map(p=>[RUTA.get(p),p]))
+ for(let i=0;i<j.n.length;i++){
+   const ref=byPath.get(S.sciezka(j,i))
+   assert.ok(ref)
+   for(const e of j.p[i]){
+     const v=ref[5][e & 31]
+     assert.equal(e>>5,v[0])
+     assert.equal(j.dep[i][e&31],v[8]||'')
+   }
+ }
+})
+console.log(n,'pruebas')

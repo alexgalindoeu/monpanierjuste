@@ -50,7 +50,7 @@
       const brak = []
       for (const { it, i } of znane) {
         let cena = null
-        for (const e of d.p[i]) if ((e & 15) === c) { const v = e >> 4; if (cena === null || v < cena) cena = v }
+        for (const e of d.p[i]) if ((e & 31) === c) { const v = e >> 5; if (cena === null || v < cena) cena = v }
         if (cena === null) brak.push(it); else { suma += cena * it.q; ma++ }
       }
       if (!ma) continue
@@ -116,7 +116,7 @@
   // Cena najtańszej oferty produitu w sieci c (w groszach) albo null.
   function cenaW(d, i, c) {
     let v = null
-    for (const e of d.p[i]) if ((e & 15) === c) { const p = e >> 4; if (v === null || p < v) v = p }
+    for (const e of d.p[i]) if ((e & 31) === c) { const p = e >> 5; if (v === null || p < v) v = p }
     return v
   }
   // Lista jako tekst do wklejenia (wiadomość, notatka). Gdy znamy sieć (w), produits sur jej cenami są pod nagłówkiem sieci.
@@ -273,9 +273,9 @@
     const roznica = w.pelny && naj && w !== naj && !w.poza ? `<span class="lst-diff">+${zl(w.suma - naj.suma)}</span>` : ''
     const brak = w.brak.length ? `<details class="lst-brak"><summary>${brakuje(w.brak.length)}</summary><ul>${w.brak.map(x => `<li>${esc(x.n)}</li>`).join('')}</ul></details>` : ''
     return `<li class="lst-chain${w === naj ? ' lst-best' : ''}${w.poza ? ' lst-out' : ''}"${w.poza && z ? ` title="Aucun magasin dans ce département : ${esc(z.n)}"` : ''}>` +
-      `<span class="lst-logo"><img src="${home}brands/${d.l[w.c]}" alt="" width="28" height="28"></span>` +
+      `<span class="lst-logo">${d.l[w.c] ? `<img src="${home}brands/${d.l[w.c]}" alt="" width="28" height="28">` : ''}</span>` +
       `<span class="lst-who"><b>${nazwa}</b>${w === naj ? '<em class="lst-flag">Le moins cher</em>' : ''}${w.poza ? '<em class="lst-flag lst-flag-out">Hors de votre zone</em>' : ''}` +
-      `<small>${w.pelny ? 'Tous les produits sont disponibles' : 'Disponibles : ' + w.ma + ' sur ' + (w.ma + w.brak.length)}</small>${brak}</span>` +
+      `<small>${w.pelny ? 'Prix connus pour toute la liste' : 'Prix connus : ' + w.ma + ' sur ' + (w.ma + w.brak.length)}</small>${brak}</span>` +
       `<span class="lst-sum"><b>${zl(w.suma)}</b>${w.pelny ? roznica : '<small>total des produits disponibles uniquement</small>'}</span></li>`
   }
 
@@ -293,11 +293,11 @@
     ].filter(g => g[1].length)
     const podsumowanie = r.naj
       ? `<p class="lst-lead">Le moins cher : <strong>${esc(d.c[r.naj.c])}</strong>, ${zl(r.naj.suma)} pour la liste complète.</p>`
-      : '<p class="lst-lead">Aucune enseigne de votre zone ne propose tous les produits.</p>'
+      : '<p class="lst-lead">Aucune enseigne ne dispose de relevés pour la liste complète.</p>'
     const dat = d.fecha ? new Date(d.fecha + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
     return `<h2 class="lst-h2">Comparaison des enseignes</h2>${podsumowanie}` +
       grupy.map(([t, a]) => `<h3 class="lst-h3">${t}</h3><ol class="lst-chains">${a.map(w => karta(w, r.naj)).join('')}</ol>`).join('') +
-      `<p class="note">Les prix sont indicatifs et peuvent varier selon le magasin et la ville.${dat ? ' Prix du ' + dat + '.' : ''}</p>`
+      `<p class="note">Estimation sur toute la France, sans filtre de zone, à partir de relevés de magasins et de dates différents. Vérifiez le détail sur chaque fiche.${dat ? ' Dernier relevé du ' + dat + '.' : ''}</p>`
   }
 
   const lp = n => n + ' ' + global.Szukaj.liczba(n, 'produit', 'produits', 'produits')
@@ -312,7 +312,7 @@
       const i = idx.get(x.id)
       if (i === undefined) continue
       let m = Infinity
-      for (const e of d.p[i]) m = Math.min(m, e >> 4)
+      for (const e of d.p[i]) m = Math.min(m, e >> 5)
       if (m < Infinity) o[x.id] = m
     }
     const s = JSON.stringify(o)

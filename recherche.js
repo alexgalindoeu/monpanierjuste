@@ -25,7 +25,7 @@
       S[i] = nt.join(' ')
       H[i] = ' ' + (d.t[i] ? nt.concat(tokeny(d.t[i])) : nt).join(' ') + ' '
       let m = 0, lo = 1e9
-      for (const e of d.p[i]) { m |= 1 << (e & 15); lo = Math.min(lo, e >> 4) }
+      for (const e of d.p[i]) { m |= 1 << (e & 31); lo = Math.min(lo, e >> 5) }
       maska[i] = m; min[i] = lo
       let c = 0; for (let x = m; x; x &= x - 1) c++
       ile[i] = c
@@ -33,14 +33,14 @@
     const cena = (i, filtr) => {
       if (!filtr) return min[i]
       let lo = 1e9
-      for (const e of d.p[i]) if (filtr & (1 << (e & 15))) lo = Math.min(lo, e >> 4)
+      for (const e of d.p[i]) if (filtr & (1 << (e & 31))) lo = Math.min(lo, e >> 5)
       return lo
     }
     function dopasuj(slowa, filtr) {
       const frazy = slowa.map(w => ' ' + w), wyn = []
       const fraza = slowa.join(' ')
       for (let i = 0; i < N; i++) {
-        if (filtr && !(maska[i] & filtr)) continue
+        if (!maska[i] || (filtr && !(maska[i] & filtr))) continue
         const h = H[i]
         let ok = true, dokladne = 0
         for (let k = 0; k < frazy.length; k++) {
@@ -112,10 +112,27 @@
   let sortuj = '', porown = false, cmin = null, cmax = null, wyklucz = 0
   const skrypt = document.currentScript
 
+  // Un mismo código de barras puede tener observaciones de distintos departamentos.
+  let zone = null, tous = null
+  try { zone = JSON.parse(localStorage.getItem('zone-v1')) } catch {}
+  const local = document.createElement('input')
+  local.type = 'checkbox'
+  if (zone?.s) {
+    const label = document.createElement('label')
+    label.className = 'kt-f kt-f-chk'
+    label.append(local, 'Uniquement les relevés du département : ' + zone.n)
+    form.after(label)
+    local.onchange = async () => {
+      try { await wczytaj() } catch { local.checked = false; return }
+      d.p = local.checked ? tous.map((row,i)=>row.filter(e=>d.dep?.[i]?.[e & 31] === zone.s)) : tous
+      eng = silnik(d)
+      uruchom(wej.value, false)
+    }
+  }
   function wczytaj() {
     if (ladowanie) return ladowanie
     ladowanie = fetch(kor.dataset.indeks).then(r => { if (!r.ok) throw Error(r.status); return r.json() }).then(j => {
-      d = j; eng = silnik(j); return j
+      d = j; tous = j.p; eng = silnik(j); return j
     })
     ladowanie.catch(() => { ladowanie = null })
     return ladowanie
@@ -136,8 +153,8 @@
   const ikonaUrl = i => home + 'iconos/' + (IKONY[d.k[d.kk[i] >> 5][0]] || 'koszyk') + '.svg'
   // Foto que no carga (enlace roto en la web de la cadena): también el icono de su categoría.
   kor.addEventListener('error', e => { const im = e.target; if (im.tagName === 'IMG' && im.dataset.i && !im.classList.contains('szk-ico')) { im.src = ikonaUrl(+im.dataset.i); im.classList.add('szk-ico') } }, true)
-  const logo = c => `<img src="${home}brands/${d.l[c]}" alt="" title="${esc(d.c[c])}" width="20" height="20">`
-  const lancuchy = i => d.p[i].map(e => e & 15).filter(c => !(wyklucz & (1 << c)))
+  const logo = c => !d.l[c] ? `<small>${esc(d.c[c])}</small>` : `<img src="${home}brands/${d.l[c]}" alt="" title="${esc(d.c[c])}" width="20" height="20">`
+  const lancuchy = i => d.p[i].map(e => e & 31).filter(c => !(wyklucz & (1 << c)))
 
   // Máscara efectiva de cadenas (0 = todas): las del filtro «solo en…» menos las excluidas.
   const WSZ = (1 << pillsEl.length) - 1
@@ -232,7 +249,7 @@
     const mk = maskaEf(), out = []
     for (const i of idx) {
       let lo = 1e9, hi = 0, n = 0
-      for (const e of d.p[i]) if (!mk || mk & (1 << (e & 15))) { const v = e >> 4; n++; if (v < lo) lo = v; if (v > hi) hi = v }
+      for (const e of d.p[i]) if (!mk || mk & (1 << (e & 31))) { const v = e >> 5; n++; if (v < lo) lo = v; if (v > hi) hi = v }
       if (!n || (porown && n < 2)) continue
       if (cmin != null && lo < Math.round(cmin * 100)) continue
       if (cmax != null && lo > Math.round(cmax * 100)) continue

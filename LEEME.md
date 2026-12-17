@@ -1,6 +1,8 @@
 # On achète quoi ? (onachetequoi.fr)
 
-Comparador de precios de supermercados en Francia. Web estática generada con Node 24, sin dependencias. Tiene la misma estructura que el comparador polaco (cenakoszyka), pero **sin datos**: no hay cadenas, productos, logos ni artículos todavía. Todas las páginas se generan igual con el catálogo vacío.
+Comparador francés con datos de Open Prices. Véase [actualización y licencia](lector/LEEME.md).
+La cobertura es parcial. El mapa muestra puntos de venta con observaciones. La zona se aplica al mapa y opcionalmente a la búsqueda.
+El cálculo de lista incluye todas las zonas y excluye artículos libres.
 
 ## Arrancar y probar
 

@@ -1475,3 +1475,9 @@ main .kt-wiecej[hidden]{display:none}
 .lst-manuel input{min-width:0;flex:1;background:white;border:1px solid #68827a;padding:10px;border-radius:6px}
 .lst-manuel button{margin:0}
 .lst-zakupy .lst-manuel{display:none}
+
+.dep-grid{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);align-items:start;gap:20px}
+.dep-grid svg{width:100%;position:sticky;top:65px}
+.dep-grid .kt-wrap{max-height:520px;overflow:auto}
+.dep-grid circle:hover{fill:#e25e24}
+@media(max-width:760px){.dep-grid{display:block}.dep-grid svg{position:static;max-height:300px}}

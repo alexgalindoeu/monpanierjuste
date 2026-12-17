@@ -87,6 +87,23 @@ function promociones() {
   return out
 }
 
+// Observaciones del mismo EAN en tiendas diferentes. No son descuentos.
+function ecarts() {
+  const produits = D.productos.filter(p => p[8] && p[0].length <= 45 && Object.keys(p[5]).length > 1)
+    .filter(p=>!/(bière|ipa\b|vin |rhum|vodka|whisky|champagne|alcool|cidre|chartreuse|ricard|pastis)/i.test(p[0]))
+    .sort((a,b)=>Object.keys(b[5]).length-Object.keys(a[5]).length)
+  const cartes = []
+  for (const p of produits) {
+    const prix = Object.entries(p[5]).sort((a,b)=>a[1][0]-b[1][0])
+    const [k,v] = prix[0], haut = prix.at(-1)[1][0]
+    if (v[0] === haut || haut > 1400 || haut > 1.8*v[0]) continue
+    const n = D.cadenas[k].n
+    cartes.push(`<li class="pt-oferta-li"><a class="pt-oferta" href="${RUTA.get(p)}"><span class="pt-foto"><img src="${esc(p[8])}" alt="" width="120" height="120" loading="lazy" decoding="async" onerror="this.remove()"></span><span class="pt-nombre">${esc(nombreProducto(p))}</span><span class="pt-siec">${logo(n)}<span>${esc(n)} · ${esc(v[5])}</span></span><span class="pt-cena"><b>${eur(v[0])}</b> à ${eur(haut)}</span></a>${botonLista(p)}</li>`)
+    if (cartes.length === 8) break
+  }
+  return cartes.join('')
+}
+
 function tarjeta(c) {
   const p = c.p
   const foto = p[8]
@@ -124,6 +141,7 @@ export function contenidoPortada() {
     potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: 'recherche/?q={search_term_string}' }, 'query-input': 'required name=search_term_string' } }
   const head = `<script type="application/ld+json">${JSON.stringify(ld).replaceAll('<', '\\u003c')}</script><script defer src="accueil.js"></script><script defer src="liste.js"></script>`
   const promo = promociones()
+  const echantillon = D.source && !promo.length ? ecarts() : ''
   const marc = marcas()
   const filasBasicos = basicos()
   const html = `<section class="pt-hero" aria-labelledby="pt-h1">
@@ -135,13 +153,18 @@ export function contenidoPortada() {
    <button type="submit" class="szk-go">Rechercher</button>
   </form>
   <p class="pt-chips"><span>Populaires :</span>${CHIPS.map(([q, ico]) => `<a href="recherche/?q=${encodeURIComponent(q)}"><img src="iconos/${ico}.svg" width="22" height="22" alt="">${esc(q)}</a>`).join('')}</p>
-  ${total ? `<p class="pt-ufamy">≈${NBSP}${totalTxt}${NBSP}produits · prix mis à jour chaque semaine</p>` : '<p class="pt-ufamy">Catalogue en préparation · <a href="liste/">Créer ma liste de courses →</a></p>'}
+  ${total ? `<p class="pt-ufamy">${totalTxt}${NBSP}produits · ${D.productos.filter(p=>Object.keys(p[5]).length>1).length} dans plusieurs enseignes · <a href="prix/">Voir les écarts →</a></p>` : '<p class="pt-ufamy">Catalogue en préparation · <a href="liste/">Créer ma liste de courses →</a></p>'}
   <p class="pt-strefa" id="pt-strefa"><a href="zone/">Choisir votre département</a></p>
  </section>
  ${tiraLogos('')}
  ${filasBasicos ? `<section class="pt-bloque" aria-labelledby="pt-h-tanio">
   <div class="pt-cab"><h2 id="pt-h-tanio">Où c’est moins cher aujourd’hui</h2><a href="prix/">Tous les produits de base →</a></div>
   <table class="pt-tabla"><thead><tr><th scope="col">Produit</th><th scope="col">Le moins cher chez</th><th scope="col">Prix à l’unité</th><th scope="col">Économie</th><th scope="col"><span class="szk-sr">Liste de courses</span></th></tr></thead><tbody>${filasBasicos}</tbody></table>
+ </section>` : ''}
+ ${echantillon ? `<section class="pt-bloque" aria-labelledby="pt-h-ecarts">
+  <div class="pt-cab"><h2 id="pt-h-ecarts">Un produit, plusieurs prix</h2><a href="prix/">Comparer les prix →</a></div>
+  <p class="pt-lede">Du ${D.desde.split('-').reverse().join('/')} au ${D.fecha.split('-').reverse().join('/')}. Le magasin indiqué correspond au prix le plus bas relevé.</p>
+  <ul class="pt-fila pt-ofertas">${echantillon}</ul>
  </section>` : ''}
  ${promo.length ? `<section class="pt-bloque" aria-labelledby="pt-h-promo">
   <div class="pt-cab"><h2 id="pt-h-promo">Promotions de la semaine</h2><a href="produits/">Catalogue des produits →</a></div>
@@ -160,8 +183,8 @@ export function contenidoPortada() {
  <section class="pt-bloque pt-jak" aria-labelledby="pt-h-jak">
   <div class="pt-cab"><h2 id="pt-h-jak">Comment ça marche</h2><a href="comment-ca-marche/">En savoir plus →</a></div>
   <ol class="pt-kroki">
-   ${total ? `<li><b>Nous relevons les prix de plusieurs enseignes</b><span>Nous mettons côte à côte les prix des mêmes produits dans plusieurs enseignes pour que vous voyiez tout de suite où c’est moins cher.</span></li>
-   <li><b>Nous les mettons à jour chaque semaine</b><span>Les prix sont actualisés une fois par semaine pour que la comparaison soit la plus à jour possible.</span></li>
+   ${total ? `<li><b>Nous comparons les relevés locaux</b><span>Nous mettons côte à côte les prix des mêmes produits dans plusieurs enseignes pour que vous voyiez tout de suite où c’est moins cher.</span></li>
+   <li><b>Vérifiez la date et la ville</b><span>Les relevés Open Prices sont ponctuels. Chaque fiche précise le magasin et la date.</span></li>
    <li><b>Gardez en tête les écarts</b><span>Les prix sont indicatifs et peuvent varier selon le magasin et la ville.</span></li>` : `<li><b>Préparez votre liste</b><span>Ajoutez vos articles un par un ou collez une liste complète.</span></li>
    <li><b>Partagez vos courses</b><span>Envoyez une copie par lien, sans créer de compte.</span></li>
    <li><b>En magasin</b><span>Activez le mode courses et cochez vos achats au fil des rayons.</span></li>`}

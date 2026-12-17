@@ -5,7 +5,16 @@ import { lokal, PROMO_PROPIA } from './sections-data.mjs'
 import { KATALOG, RUTA } from './katalog.mjs'
 const { storePath, brandIcon } = catalog
 // Enseigne → URL de su página oficial de prospectus. Ejemplo: Lidl: 'https://www.lidl.fr/…'
-export const GAZETKI = {}
+export const GAZETKI = {
+ Carrefour:'https://www.carrefour.fr/catalogue',
+ 'Intermarché':'https://www.intermarche.com/accueil/catalogues',
+ 'Super U':'https://www.magasins-u.com/promotions/tous-les-catalogues',
+ 'U Express':'https://www.magasins-u.com/promotions/tous-les-catalogues',
+ Lidl:'https://www.lidl.fr/c/catalogues-en-ligne/s10017753',
+ Auchan:'https://www.auchan.fr/catalogue/',
+ Aldi:'https://www.aldi.fr/catalogues.html',
+ 'E.Leclerc':'https://faq.e.leclerc/hc/fr/articles/360014892877-Comment-consulter-le-catalogue-et-les-promotions-E-Leclerc'
+}
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const eur = v => (v / 100).toFixed(2).replace('.', ',') + '\u00a0€'
 const ld = d => `<script type="application/ld+json">${JSON.stringify(d).replaceAll('<', '\\u003c')}</script>`

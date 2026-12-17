@@ -11,7 +11,7 @@ import {readFile,access,readdir} from 'node:fs/promises'
 if(KATALOG)assert.equal(new Set(KATALOG.productos.map(p=>p[6])).size,KATALOG.productos.length)
 for(const [c,repo] of [[1,'onachetequoi']]){
  const base='./dist'+'/'
- const paths=pages(),titles=new Set()
+ const paths=pages(),titles=new Set(),checked=new Set()
  // Informativas (6: comment-ca-marche, questions, a-propos, confidentialite, conditions-generales, cookies) + secciones (enseignes, prix, catálogo) + recherche, liste y zone (3). La portada va aparte.
  assert.equal(paths.size,6+SECTION_COUNT+3+PORADNIKI_COUNT+GAZETKI_COUNT)
  for(const route of ['',...paths.keys()]){
@@ -28,6 +28,8 @@ for(const [c,repo] of [[1,'onachetequoi']]){
    if(/^(https?|mailto):/.test(link))continue // enlaces externos (fuentes y licencias) y correo de contacto
    const target=new URL(link,'https://test.local/site/'+route).pathname
    assert.ok(target.startsWith('/site/'))
+   if(checked.has(target)) continue
+   checked.add(target)
    await access(base+target.slice(6)+(target.endsWith('/')?'index.html':''))
   }
  }

@@ -1,26 +1,21 @@
-# Lector de datos (por hacer)
+# Catálogo francés
 
-Aquí irán los lectores de precios de cada cadena francesa. Todavía no hay ninguno: la web se genera con el catálogo vacío.
+La base derivada de [Open Prices](https://huggingface.co/datasets/openfoodfacts/open-prices) y [Open Food Facts](https://world.openfoodfacts.org/) en katalog/katalog.json se redistribuye bajo [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Fotografías enlazadas de colaboradores de Open Food Facts bajo CC BY-SA 3.0. Ubicaciones © colaboradores de OpenStreetMap. Departamentos y códigos postales de [Découpage administratif](https://geo.api.gouv.fr/), cartografía simplificada de [France GeoJSON](https://france-geojson.gregoiredavid.fr/).
 
-Lo que tienen que producir es `katalog/katalog.json`, con este formato (precios en céntimos de euro):
+## Actualización
 
-```json
-{
-  "fecha": "AAAA-MM-DD",
-  "cadenas": [{ "n": "Nombre de la enseigne" }],
-  "cats": [{ "s": "slug-categoria", "n": "Nom de la catégorie", "subs": [{ "s": "slug-sub", "n": "Nom de la sous-catégorie" }] }],
-  "productos": [
-    ["Nombre del producto", "Tamaño o marca", 0, 0, "kg|l|piece",
-     { "0": [precio, precioPorUnidad, precioAntes, "url"] },
-     "id", "ean", "url de la foto"]
-  ],
-  "marki": [{ "slug": "…", "nombre": "…", "unidad": "kg|l|piece", "cadenas": { "0": [precioPorUnidad, "nombre", precio, 1] } }],
-  "basicos": [{ "slug": "…", "nombre": "…", "gen": "du lait…", "unidad": "kg|l|piece", "cadenas": { "0": [precioPorUnidad, "nombre", precio, propia] }, "top": [] }]
-}
+Desde la raíz, con Python, DuckDB y Node 24 instalados, en PowerShell
+
+```powershell
+$dir = New-Item -ItemType Directory -Path (Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))
+curl.exe -fLsS https://huggingface.co/datasets/openfoodfacts/open-prices/resolve/main/prices.parquet -o "$dir/prices.parquet"
+python lector/export.py "$dir/prices.parquet" "$dir/prices.jsonl"
+node lector/importer.mjs "$dir/prices.jsonl"
+node test-buscador.mjs
+node test-poradniki.mjs
+node test-pages.mjs
 ```
 
-- En `productos`, los dos números tras el tamaño son el índice de categoría y de subcategoría en `cats`; las claves del objeto de precios son índices de `cadenas`. `precioAntes` es el precio habitual (si es mayor que el precio, hay promoción).
-- `marki` son las marcas de distribuidor comparables (página `prix/marques-distributeur/`).
-- `basicos` son los productos básicos de `BASICS` (`sections-data.mjs`); `propia` es 1 si la oferta más barata es de marca de distribuidor.
-- Los datos crudos de las cadenas se guardan en `lector/datos/`, que no entra en el repositorio (`.gitignore`).
-- Al leer, hay que seguir `PAUTAS.md` (nombres, tamaños, precios y emparejado).
+Antes de publicar, revisar variaciones de cobertura, fecha, formatos y precios extremos. No subir el volcado ni el JSONL. La lista blanca acepta nombres normalizados de enseñas y deja fuera comercios sin identificar. No se descargan páginas de tiendas ni se publican datos de colaboradores.
+
+El importador conserva una observación por EAN y enseña en una ventana de 30 días. Desempata por identificador de establecimiento y luego por registro más reciente del fichero. No garantiza disponibilidad ni cubre todas las tiendas. Las categorías proceden de reglas léxicas, sin verificación manual de cada producto. Los importes se expresan en céntimos. Cada oferta almacena precio, precio unitario si se conoce, dos campos reservados, fecha, localidad, identificador de establecimiento, identificador de observación y departamento. La máscara del buscador admite hasta 31 enseñas. No se deben aumentar sin adaptar el índice y sus pruebas.
