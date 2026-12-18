@@ -14,7 +14,7 @@ export function magasinsPages() {
   return [...parMagasin].map(([id,articles])=>{
     const m=KATALOG.magasins[id]
     if (articles.length!==m.total || !Number.isInteger(id)) throw Error('Magasin incohérent '+id)
-    const nom=esc(m.n)+' · '+esc(m.ville), home='../../'
+    const nom=esc(m.format||m.n)+' · '+esc(m.ville), home='../../'
     const lignes=articles.sort((a,b)=>a.p[0].localeCompare(b.p[0],'fr')).map(({p,v})=>{
       const chemin=RUTA.get(p),cle=esc(chemin.split('/').at(-2)),titre=esc([p[0],p[1]].filter(Boolean).join(' · '))
       return `<tr><th scope="row"><a href="${home}${chemin}">${esc(p[0])}</a><small>${esc(p[1])}</small></th><td><strong>${euro(v[0])}</strong>${v[1]?`<small>${euro(v[1])}/${JEDN[p[4]]}</small>`:''}</td><td>${date(v[4])}</td><td><button class="lst-add" type="button" data-dodaj data-id="${cle}" data-n="${titre}" data-cena="${v[0]}" aria-pressed="false" aria-label="Ajouter à la liste : ${titre}">Liste</button></td></tr>`

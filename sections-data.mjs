@@ -9,10 +9,7 @@ export const CHAINS = {}
 // «chez Lidl», «chez Carrefour»: en francés la preposición no cambia con el nombre de la enseigne.
 export const lokal = n => 'chez ' + n
 
-// Produits de base para la sección «Prix»: slug, nombre, complemento tras «Prix» («du lait demi-écrémé»),
-// categoría (índice de CATS en sections.mjs) y consejo.
-// Ejemplo: ['lait-demi-ecreme', 'Lait demi-écrémé UHT', 'du lait demi-écrémé', 1, 'Comparez le prix au litre : …']
-export const BASICS = [].map(([slug, name, gen, cat, tip]) => ({ slug, name, gen, cat, tip }))
+export { familles as BASICS } from './familles.mjs'
 
 // Cadenas cuyas promociones vienen de su propia web o catálogo (no de plataformas de reparto).
 // Las rebajas de una plataforma de reparto no son de la cadena: nunca se muestran como promoción de la cadena.

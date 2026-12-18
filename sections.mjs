@@ -1,3 +1,4 @@
+import {GAZETKI,historique} from './gazetki.mjs'
 // Secciones «Enseignes» y «Prix» de la web francesa.
 // Cada página se devuelve como {path, title, html, extra}; pages.mjs la envuelve con frame().
 // Las dos usan los precios reales de katalog/katalog.json: «Enseignes» el catálogo completo por cadena;
@@ -119,12 +120,15 @@ function storePages() {
       <p class="lst-row"><button type="button" class="ul-add" data-siec-ulub="${esc(n)}" aria-pressed="false">Mon enseigne préférée</button></p>
       <p class="lede">${count(st.mine.length, 'produit', 'produits')} avec un prix ${loc}${st.shared.length ? `, dont ${count(st.shared.length, 'produit', 'produits')} à comparer avec d’autres enseignes` : '. Aucun n’a encore été trouvé dans une autre enseigne'}. Dernier relevé le ${dateText(st.mine.map(p=>p[5][k][4]).filter(Boolean).sort().at(-1)||K.fecha)}.</p>
       <p class="note">${sourceNote()}</p>
-      <details><summary>Magasins observés</summary><ul>${Object.entries(K.magasins||{}).filter(([,m])=>m.n===n).map(([id,m])=>`<li><a href="../../magasins/${id}/">${esc(m.ville)}</a> · ${dateText(m.date)} · ${m.total} relevé${m.total>1?'s':''}</li>`).join('')}</ul></details>
+      ${K.productos.some(p=>p[11]?.chain===n)?`<p><a class="kt-cta" href="${home}produits/sites-officiels/${K.cats.find(c=>c.s==='sites-officiels').subs.find(t=>t.n===n).s}/">Prix du site officiel →</a></p>`:'<p class="note">Source des prix : relevés locaux Open Prices uniquement.</p>'}
+      <details><summary>Magasins observés</summary><ul>${Object.entries(K.magasins||{}).filter(([,m])=>m.n===n).map(([id,m])=>`<li><a href="../../magasins/${id}/">${esc(m.format)} · ${esc(m.ville)}</a> · ${dateText(m.date)} · ${m.total} relevé${m.total>1?'s':''}</li>`).join('')}</ul></details>
       <nav class="section-links" aria-label="Sur cette page"><a href="#rayons">Rayons</a><a href="#promotions">Promotions</a><a href="#moins-cher">Les moins chers ici</a><a href="#questions">Questions</a></nav>
       <h2 id="rayons">Produits ${loc} par rayon</h2>
       <div class="kt-subs">${st.perCat.map(({ c, n: m }) => `<a href="${home}produits/${c.s}/"><span>${esc(c.n)}</span><small>${m.toLocaleString('fr-FR')}</small></a>`).join('')}</div>
       <h2 id="promotions">Promotions ${loc}</h2>
-      ${promos.length ? `<p>${st.promos.length > LIMITE ? `Les ${LIMITE} plus fortes baisses sur ${st.promos.length.toLocaleString('fr-FR')}` : count(st.promos.length, 'produit', 'produits')} : le prix actuel est inférieur au prix habituel indiqué par l’enseigne. De la plus forte réduction à la plus faible.</p>${promoTable}` : `<p>Dans les données du ${fecha}, aucun produit n’affiche de prix promotionnel à côté du prix habituel.</p>`}
+      ${promos.length ? `<p>${st.promos.length > LIMITE ? `Les ${LIMITE} plus fortes baisses sur ${st.promos.length.toLocaleString('fr-FR')}` : count(st.promos.length, 'produit', 'produits')} : le prix actuel est inférieur au prix habituel indiqué par l’enseigne. De la plus forte réduction à la plus faible.</p>${promoTable}` : `<p>Les réductions ne sont pas incluses dans le prix du panier.</p>`}
+      ${GAZETKI[n]?`<p><a href="${home}prospectus/${storePath(n).split('/')[1]}/">Voir les offres de l’enseigne →</a></p>`:''}
+      ${historique(home,n)}
       <h2 id="moins-cher">Les moins chers ${loc}</h2>
       ${cheapest.length ? `<p>${st.cheapest.length > LIMITE ? `${LIMITE} produits sur ${st.cheapest.length.toLocaleString('fr-FR')}` : count(st.cheapest.length, 'produit', 'produits')} moins ${st.cheapest.length === 1 ? 'cher' : 'chers'} ${loc} que dans toutes les autres enseignes comparées. De la plus grande différence à la plus petite.</p>${cheapTable}`
         : st.shared.length ? `<p>Parmi les ${count(st.shared.length, 'produit', 'produits')} que nous connaissons aussi ailleurs, aucun n’est moins cher ${loc} que partout ailleurs.</p>`
@@ -141,13 +145,19 @@ function storePages() {
 const SIECI = KATALOG ? KATALOG.cadenas.map(c => c.n) : []
 const REAL = Object.fromEntries((KATALOG?.basicos || []).map(b => [b.slug, b]))
 const catOf = b => b.cat
+const parCode = new Map((KATALOG?.productos||[]).filter(p=>p[7]).map(p=>[p[7],p]))
+const detail = (home,nom,code,date,ville,id) => {
+  const article = parCode.get(code)
+  if (!article) return esc(nom)
+  return `<a href="${home}${RUTA.get(article)}">${esc(nom)}</a><small><a href="${home}magasins/${id}/">${esc(ville)} · ${dateText(date)}</a></small>`
+}
 
 // Precios de un producto, ordenados por precio por unidad; null si no hay datos de al menos dos cadenas.
 function precios(b) {
   const r = REAL[b.slug]
   if (!r) return null
   const filas = Object.entries(r.cadenas)
-    .map(([k, v]) => ({ k: +k, n: SIECI[k], porUnidad: v[0], nombre: v[1], precio: v[2], propia: v[3] === 1 }))
+    .map(([k, v]) => ({ k: +k, n: SIECI[k], porUnidad: v[0], nombre: v[1], precio: v[2], propia: v[3] === 1, code:v[4], date:v[5], ville:v[6], id:v[7] }))
     .sort((a, c) => a.porUnidad - c.porUnidad || a.n.localeCompare(c.n, 'fr'))
   return { r, filas, min: filas[0].porUnidad, max: filas.at(-1).porUnidad, u: JEDN[r.unidad] || r.unidad, par: PAR[r.unidad] || r.unidad }
 }
@@ -177,16 +187,10 @@ function pricePages() {
     const resumen = resumenSieci(conDatos.map(x => x.p))
     pages.push({ path: 'prix/', title: 'Comparaison des prix en supermarché', section: 'prix', realne: true,
       description: 'Comparez les prix relevés dans plusieurs enseignes pour les mêmes produits, avec la ville et la date.',
-      html: `<h1>Comparer les prix à code-barres identique</h1>${tiraLogos(home)}
-      ${KATALOG?.source ? `<p class="lede">Même code-barres, magasins différents. Ces observations locales ne garantissent pas le prix en rayon. Du ${dateText(KATALOG.desde)} au ${fecha}.</p>
-      <div class="kt-wrap"><table class="kt"><thead><tr><th>Produit</th><th>Prix le plus bas</th><th>Prix le plus haut</th></tr></thead><tbody>${KATALOG.productos.filter(p=>Object.keys(p[5]).length>1).map(p=>{
-        const offres=Object.entries(p[5]).sort((a,b)=>a[1][0]-b[1][0])
-        const cell=([k,v])=>`<td>${eur(v[0])}<small>${esc(KATALOG.cadenas[k].n)} · ${esc(v[5])} · ${dateText(v[4])}</small></td>`
-        return `<tr><th scope="row"><a href="../${RUTA.get(p)}">${esc(p[0])}</a><small>${esc(p[1])}</small></th>${cell(offres[0])}${cell(offres.at(-1))}</tr>`
-      }).join('')}</tbody></table></div>` : ''}
-
+      html: `<h1>Prix des produits du quotidien</h1>${tiraLogos(home)}
+      <p class="lede">Comparez les formats au kilo ou au litre, ou consultez les <a href="#identiques">produits strictement identiques</a>. Les prix proviennent de relevés locaux.</p>
       <p><a class="kt-cta" href="${home}prix/marques-distributeur/">Marques de distributeur : comparaison des prix →</a> <a class="kt-cta" href="${home}produits/">Catalogue des produits →</a></p>
-      ${BASICS.length ? `<p class="lede">${BASICS.length ? `Pour ${count(conDatos.length, 'produit', 'produits')} sur ${BASICS.length}, nous avons des prix dans au moins deux enseignes${fecha ? `, dernier relevé le ${fecha}` : ''}.` : 'La liste des produits de base arrive bientôt.'} Nous les comparons au kilo, au litre ou à la pièce pour voir où c’est vraiment moins cher.</p>
+      ${BASICS.length ? `<p class="lede">${BASICS.length ? `Pour ${count(conDatos.length, 'produit', 'produits')} sur ${BASICS.length}, nous avons des prix dans au moins deux enseignes${fecha ? `, dernier relevé le ${fecha}` : ''}.` : 'La liste des produits de base arrive bientôt.'} Nous retenons le prix unitaire le plus bas de chaque enseigne dans la sélection.</p>
       <nav class="section-links" aria-label="Rayons">${CATS.map((c, k) => datos.some(x => catOf(x.b) === k) ? `<a href="#${CAT_SLUGS[k]}">${c}</a>` : '').join('')}<a href="#panier">Panier de base</a></nav>
       ${CATS.map((c, k) => {
         const list = datos.filter(x => catOf(x.b) === k)
@@ -195,10 +199,17 @@ function pricePages() {
           : `<a href="${home}prix/${b.slug}/"><span class="pl-name">${b.name}<small>Pas encore assez de prix</small></span><span class="pl-best">–</span><span class="pl-price">–</span></a>`).join('')}</div>` : ''
       }).join('')}
       <h2 id="panier">Panier de base</h2>
-      <p>Nous n’additionnons pas le prix d’un panier complet, car les formats diffèrent. Nous indiquons pour combien de produits chaque enseigne est la moins chère et de combien elle est plus chère en moyenne que la moins chère. Seules les enseignes avec un prix pour au moins 70 % des produits sont prises en compte.</p>
+      <p>Seules les enseignes avec des prix pour au moins 70 % de la sélection figurent dans ce tableau. Les formats peuvent différer. Nous indiquons pour combien de produits chaque enseigne est la moins chère et de combien elle est plus chère en moyenne que la moins chère. Seules les enseignes avec un prix pour au moins 70 % des produits sont prises en compte.</p>
       ${resumen.length ? `<div class="kt-wrap"><table class="kt kt-mw"><thead><tr><th scope="col">Enseigne</th><th scope="col">La moins chère pour</th><th scope="col">Plus chère en moyenne de</th><th scope="col">Produits avec un prix</th></tr></thead><tbody>
       ${resumen.map((s, i) => `<tr><th scope="row"><a href="${home}${storePath(s.n)}">${brandIcon(s.n, home)}${esc(s.n)}</a></th><td${i === 0 ? ' class="kt-best"' : ''}>${s.najtansza}</td><td>${Math.round(s.sredniaPowyzej * 100)}\u00a0%</td><td>${s.con} sur ${conDatos.length}</td></tr>`).join('')}</tbody></table></div>` : '<p>Pas encore assez de prix pour comparer le panier.</p>'}
       ` : ''}
+      ${KATALOG?.source ? `<h2 id="identiques">Même code-barres, magasins différents</h2><p class="note"> Ces observations locales ne garantissent pas le prix en rayon. Du ${dateText(KATALOG.desde)} au ${fecha}.</p>
+      <div class="kt-wrap"><table class="kt"><thead><tr><th>Produit</th><th>Prix le plus bas</th><th>Prix le plus haut</th></tr></thead><tbody>${KATALOG.productos.filter(p=>Object.keys(p[5]).length>1).map(p=>{
+        const offres=Object.entries(p[5]).sort((a,b)=>a[1][0]-b[1][0])
+        const cell=([k,v])=>`<td>${eur(v[0])}<small>${esc(KATALOG.cadenas[k].n)} · ${esc(v[5])} · ${dateText(v[4])}</small></td>`
+        return `<tr><th scope="row"><a href="../${RUTA.get(p)}">${esc(p[0])}</a><small>${esc(p[1])}</small></th>${cell(offres[0])}${cell(offres.at(-1))}</tr>`
+      }).join('')}</tbody></table></div>` : ''}
+
       <p class="note">${aviso} <a href="${home}comment-ca-marche/">Comment nous comparons les prix →</a></p>` })
   }
 
@@ -210,7 +221,7 @@ function pricePages() {
     const pytania = p ? faq([
       [`Où le prix ${b.gen} est-il le plus bas ?`, `${lokal(p.filas[0].n).replace(/^c/, 'C')} : ${esc(p.filas[0].nombre)} coûte ${eur(p.filas[0].precio)}, soit ${eur(p.min)} ${p.par}.`],
       ['Quel écart de prix entre les enseignes ?', `${p.par[0].toUpperCase() + p.par.slice(1)}, le moins cher est à ${eur(p.min)} et le plus cher à ${eur(p.max)}. L’écart est de ${Math.round((p.max / p.min - 1) * 100)}\u00a0%.`],
-      ['S’agit-il des prix d’un seul magasin ?', 'Non. Chaque enseigne figure avec sa propre offre la moins chère pour ce produit, telle qu’elle l’indique sur son site.']
+      ['S’agit-il des prix d’un seul magasin ?', 'Non. Pour chaque enseigne, nous retenons le prix unitaire le plus bas de notre sélection. Chaque ligne précise la ville et la date du relevé.']
     ]) : faq([['Pourquoi ce produit n’est-il pas encore comparé ?', 'Nous comparons un produit lorsque nous trouvons son prix dans au moins deux enseignes. Ce n’est pas encore le cas pour celui-ci. La page sera complétée dès que nous aurons plus de prix.']])
 
     if (!p) {
@@ -231,7 +242,7 @@ function pricePages() {
       description: `Prix ${b.gen} : dès ${eur(p.min)}/${p.u} ${lokal(first.n)}. Comparaison de ${count(p.filas.length, 'enseigne', 'enseignes')} et formats les moins chers.`,
       head: ld(pytania.ld),
       html: `<div class="sheet-head">${imgIlustracion(home, { tipo: b.slug })}<div><h1>Prix ${b.gen} en supermarché</h1>
-      <p class="lede">Le moins cher ${lokal(first.n)} : <b>${eur(p.min)}/${p.u}</b>. Nous comparons ${count(p.filas.length, 'enseigne', 'enseignes')} qui vendent ce produit.</p></div></div>
+      <p class="lede">Le moins cher ${lokal(first.n)} : <b>${eur(p.min)}/${p.u}</b>. Nous comparons ${count(p.filas.length, 'enseigne', 'enseignes')} avec des relevés pour cette famille. Les marques et les formats peuvent varier.</p></div></div>
       <div class="cn-staty" role="group" aria-label="Prix ${p.par} en bref">
        <div class="cn-st cn-st-min"><span>Le moins cher</span><b>${eur(p.min)}/${p.u}</b><small>${esc(first.n)}</small></div>
        <div class="cn-st"><span>En moyenne</span><b>${eur(Math.round(p.filas.reduce((s, f) => s + f.porUnidad, 0) / p.filas.length))}/${p.u}</b><small>${count(p.filas.length, 'enseigne', 'enseignes')}</small></div>
@@ -239,13 +250,13 @@ function pricePages() {
        <div class="cn-st cn-st-roz"><span>Écart</span><b>${Math.round((p.max / p.min - 1) * 100)}\u00a0%</b><small>entre le moins cher et le plus cher</small></div>
       </div>
       <p class="note">${aviso}</p>
-      <nav class="section-links" aria-label="Sur cette page"><a href="#enseignes">Comparaison des enseignes</a><a href="#formats">Formats les moins chers</a><a href="#conseils">Conseils</a><a href="#lexique">Lexique</a><a href="#questions">Questions</a></nav>
+      <nav class="section-links" aria-label="Sur cette page"><a href="#enseignes">Comparaison des enseignes</a><a href="#formats">Formats par prix unitaire</a><a href="#conseils">Conseils</a><a href="#lexique">Lexique</a><a href="#questions">Questions</a></nav>
       <h2 id="enseignes">Comparaison des enseignes</h2>
       <div class="kt-wrap"><table class="kt kt-mw"><thead><tr><th scope="col">Enseigne</th><th scope="col">Produit</th><th scope="col">Prix</th><th scope="col">${p.par[0].toUpperCase() + p.par.slice(1)}</th><th scope="col">Écart</th></tr></thead><tbody>
-      ${p.filas.map((f, i) => `<tr><th scope="row"><a href="${home}${storePath(f.n)}">${brandIcon(f.n, home)}${esc(f.n)}</a></th><td>${esc(f.nombre)}${f.propia ? '<small>marque de distributeur</small>' : ''}</td><td>${eur(f.precio)}</td><td${i === 0 ? ' class="kt-best"' : ''}>${eur(f.porUnidad)}/${p.u}</td><td>${i === 0 ? 'le moins cher' : '+' + eur(f.porUnidad - p.min) + ' (' + Math.round((f.porUnidad / p.min - 1) * 100) + '\u00a0%)'}</td></tr>`).join('')}</tbody></table></div>
-      <h2 id="formats">Formats les moins chers</h2>
+      ${p.filas.map((f, i) => `<tr><th scope="row"><a href="${home}${storePath(f.n)}">${brandIcon(f.n, home)}${esc(f.n)}</a></th><td>${detail(home,f.nombre,f.code,f.date,f.ville,f.id)}${f.propia ? '<small>marque de distributeur</small>' : ''}</td><td>${eur(f.precio)}</td><td${i === 0 ? ' class="kt-best"' : ''}>${eur(f.porUnidad)}/${p.u}</td><td>${i === 0 ? 'le moins cher' : '+' + eur(f.porUnidad - p.min) + ' (' + Math.round((f.porUnidad / p.min - 1) * 100) + '\u00a0%)'}</td></tr>`).join('')}</tbody></table></div>
+      <h2 id="formats">Formats par prix unitaire</h2>
       <div class="kt-wrap"><table class="kt kt-mw"><thead><tr><th scope="col">Enseigne</th><th scope="col">Produit</th><th scope="col">Prix</th><th scope="col">${p.par[0].toUpperCase() + p.par.slice(1)}</th></tr></thead><tbody>
-      ${p.r.top.map(([j, nombre, precio, porUnidad]) => `<tr><th scope="row"><a href="${home}${storePath(SIECI[j])}">${brandIcon(SIECI[j], home)}${esc(SIECI[j])}</a></th><td>${esc(nombre)}</td><td>${eur(precio)}</td><td>${eur(porUnidad)}/${p.u}</td></tr>`).join('')}</tbody></table></div>
+      ${p.r.top.map(([j, nombre, precio, porUnidad, code, date, ville, id]) => `<tr><th scope="row"><a href="${home}${storePath(SIECI[j])}">${brandIcon(SIECI[j], home)}${esc(SIECI[j])}</a></th><td>${detail(home,nombre,code,date,ville,id)}</td><td>${eur(precio)}</td><td>${eur(porUnidad)}/${p.u}</td></tr>`).join('')}</tbody></table></div>
       <h2 id="conseils">À quoi faire attention</h2><p>${b.tip}</p>
       <ul><li>Comparez le prix ${p.par}, pas le prix du paquet.</li><li>Consultez <a href="${home}enseignes/">les enseignes et leurs promotions</a> avant de faire de grosses courses.</li></ul>
       <h2 id="lexique">Lexique</h2>
@@ -253,7 +264,7 @@ function pricePages() {
        <dt>Prix ${p.par}</dt><dd>Le prix du paquet ramené ${p.par}. Il permet de comparer honnêtement des formats de tailles différentes.</dd>
        <dt>Prix moyen</dt><dd>La moyenne des offres les moins chères de ce produit dans chaque enseigne comparée.</dd>
        <dt>Marque de distributeur</dt><dd>Produit vendu sous la marque de l’enseigne. Généralement moins cher que l’équivalent de grande marque.</dd>
-       <dt>Promotion</dt><dd>Prix réduit que l’enseigne affiche à côté du prix habituel. La comparaison retient le prix que vous payez réellement.</dd>
+       <dt>Promotion</dt><dd>Prix réduit que l’enseigne affiche à côté du prix habituel. Les réductions signalées sont exclues de ce tableau.</dd>
       </dl>
       <h2 id="questions">Questions</h2>${pytania.html}
       ${relatedHtml}` })

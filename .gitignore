@@ -13,3 +13,4 @@ lector/datos/
 !zonas/
 !zonas/zonas.json
 .claude/
+!lector/officiels.json

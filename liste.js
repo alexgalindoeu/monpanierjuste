@@ -394,7 +394,7 @@
     const l = czytaj()
     try { await wczytaj() } catch {}
     let w = null
-    if (d && idx) { const r = oblicz(d, l, idx, (strefa() || {}).s || null); w = r.naj || r.wyn.find(x => !x.poza) || null }
+    if (d && idx && !l.some(x=>d.direct?.[idx.get(x.id)])) { const r = oblicz(d, l, idx, (strefa() || {}).s || null); w = r.naj || r.wyn.find(x => !x.poza) || null }
     kopiuj(tekst(l, d, idx, w), 'Liste copiée.')
   }
 
@@ -545,7 +545,15 @@
     if (on) { elItems.innerHTML = zakupy(l); elSklepy.innerHTML = ''; return }
     elItems.innerHTML = wiersze(l) + '<p><button type="button" class="lst-clear" data-a="clear">Vider la liste</button></p>'
     const connus = l.filter(x => !x.id.startsWith('libre_'))
-    elSklepy.innerHTML = (connus.length < l.length ? '<p class="note">Les articles saisis à la main ne sont pas inclus dans le calcul des prix.</p>' : '') + (connus.length ? sklepy(connus) : '')
+    const web = connus.filter(x => d?.direct?.[idx?.get(x.id)])
+    const terrain = connus.filter(x => !web.includes(x))
+    const lignes = web.map(x => {
+      const i=idx.get(x.id), e=d.p[i][0]
+      return `<li><a href="${home}${global.Szukaj.sciezka(d,i)}">${esc(x.n)}</a> · ${esc(d.c[e&255])} · ${x.q} × ${zl(e>>8)} = <b>${zl((e>>8)*x.q)}</b></li>`
+    }).join('')
+    elSklepy.innerHTML = (connus.length < l.length ? '<p class="note">Les articles saisis à la main ne sont pas inclus dans le calcul des prix.</p>' : '') +
+      (web.length?`<h2 class="lst-h2">Sites officiels</h2><ul>${lignes}</ul><p class="note">Prix publiés par les enseignes, séparés des relevés en magasin. Ces articles ne sont pas inclus dans les totaux des magasins.</p>`:'') +
+      (terrain.length ? sklepy(terrain) : '')
   }
 
   function fokus(id, a) {

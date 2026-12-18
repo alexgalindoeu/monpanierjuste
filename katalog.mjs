@@ -65,7 +65,9 @@ export function tiraLogos(home) {
   return `<nav class="tira" aria-label="Enseignes dont nous comparons les prix"><ul class="tira-pista">${pista}</ul></nav>`
 }
 
-function zrodla() {
+function zrodla(c) {
+  if(c?.s==='sites-officiels')return '<p class="note">Les prix proviennent des pages publiques des enseignes. Ouvrez une fiche pour consulter le lien et la date. La disponibilité et le tarif peuvent varier selon le magasin.</p>'
+
   return `<p class="note kt-src">Dernier relevé du catalogue : ${data(D.fecha)}. Les prix sont indicatifs et peuvent varier selon le magasin et la ville. Le même produit est reconnu d’une enseigne à l’autre grâce à son code-barres (EAN).</p>`
 }
 
@@ -147,9 +149,9 @@ function strony() {
     const top = lista.filter(p => Object.keys(p[5]).length > 1).sort(porzadek).slice(0, 25)
     out.push({ path: `produits/${c.s}/`, title: `${c.n} : prix en supermarché`, section: 'produits', realne: true, crumbs: [['Catalogue', 'produits/']],
       description: `${c.n} : ${liczba(lista.length, 'produit', 'produits')} avec leur prix en supermarché.`,
-      head: skrypty(home), html: `<h1 class="kt-h1">${ikona(home, c.s, 40)}${esc(c.n)}</h1>${tiraLogos(home)}<p class="lede">${liczba(lista.length, 'produit', 'produits')} dans ${liczba(c.subs.length, 'sous-catégorie', 'sous-catégories')}.</p>
+      head: skrypty(home), html: `<h1 class="kt-h1">${ikona(home, c.s, 40)}${esc(c.n)}</h1>${c.s==='sites-officiels'?'':tiraLogos(home)}<p class="lede">${liczba(lista.length, 'produit', 'produits')} dans ${c.s==='sites-officiels'?liczba(c.subs.length,'enseigne','enseignes'):liczba(c.subs.length, 'sous-catégorie', 'sous-catégories')}.</p>
       <div class="kt-subs">${c.subs.map((s, j) => `<a href="${home}produits/${c.s}/${s.s}/"><span>${esc(s.n)}</span><small>${wSub[j].length}</small></a>`).join('')}</div>
-      ${top.length ? `<h2>Dans plusieurs enseignes</h2>${tabela(top, home)}` : ''}${zrodla()}` })
+      ${top.length ? `<h2>Dans plusieurs enseignes</h2>${tabela(top, home)}` : ''}${zrodla(c)}` })
 
     c.subs.forEach((s, j) => {
       const home = '../../../'
@@ -159,7 +161,7 @@ function strony() {
         description: `${s.n} : ${liczba(l.length, 'produit', 'produits')} avec leur prix en supermarché.`,
         head: skrypty(home), html: `<h1 class="kt-h1">${ikona(home, c.s, 40)}${esc(s.n)}</h1><p class="lede">${liczba(l.length, 'produit', 'produits')}${n ? `, dont ${n} dans plus d’une enseigne (en haut de la liste). Le prix le plus bas est mis en évidence.` : '.'}</p>
         ${tabela(l, home, l.length >= 8)}
-        <p class="pill-links">${c.subs.filter(x => x !== s).map(x => `<a href="${home}produits/${c.s}/${x.s}/">${esc(x.n)}</a>`).join('')}</p>${zrodla()}` })
+        <p class="pill-links">${c.subs.filter(x => x !== s).map(x => `<a href="${home}produits/${c.s}/${x.s}/">${esc(x.n)}</a>`).join('')}</p>${zrodla(c)}` })
     })
   })
 
@@ -217,15 +219,15 @@ function strony() {
       head: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script><script defer src="${home}liste.js"></script>`,
       html: `<div class="sheet-head">${p[8] ? `<figure class="kt-photo"><img src="${esc(p[8])}" alt="${esc(p[0])}" width="180" height="180" decoding="async" onerror="this.onerror=null;this.src='${home}iconos/${IKONY[c.s] || 'koszyk'}.svg';this.parentNode.classList.add('kt-photo-ph')"></figure>` : `<figure class="kt-photo kt-photo-ph"><img src="${home}iconos/${IKONY[c.s] || 'koszyk'}.svg" width="180" height="180" alt=""></figure>`}<div><h1>${esc(p[0])}</h1>
       <p class="lede">${p[1] ? `${esc(p[1])} · ` : ''}${esc(s.n)}${p[7] ? ` · <span class="kt-ean">EAN ${esc(p[7])}</span>` : ''}</p>
-      ${p[7]?'':'<p class="note">Relevé par catégorie, sans code-barres. La variété, le calibre ou l’origine peuvent différer. Une unité dans votre liste correspond au poids ou au nombre indiqué ci-dessus.</p>'}
+      ${p[11]?`<p class="note">Prix publié sur le <a href="${esc(p[11].origin)}" rel="noopener">site officiel de ${esc(p[11].chain)}</a>, consulté le ${data(p[11].date)}. ${esc(p[11].note)}${p[11].until?' · Date de fin annoncée : '+data(p[11].until):''}</p>`:p[7]?'':'<p class="note">Relevé par catégorie, sans code-barres. La variété, le calibre ou l’origine peuvent différer. Une unité dans votre liste correspond au poids ou au nombre indiqué ci-dessus.</p>'}
       <p class="kt-verdict">${sieci.length > 1 ? `Le moins cher ${lokal(min.n).replace(/^(\S+) (.*)$/, '$1 <b>$2</b>')} : <b>${eur(min.cena)}</b>${max.cena > min.cena ? `, soit ${eur(max.cena - min.cena)} (${Math.round((max.cena - min.cena) / max.cena * 100)}\u00a0%) de moins que ${esc(lokal(max.n))}` : ''}.` : `Prix ${lokal(min.n).replace(/^(\S+) (.*)$/, '$1 <b>$2</b>')} : <b>${eur(min.cena)}</b>. Pour l’instant, nous ne connaissons le prix que dans cette enseigne.`}</p>
       <p class="lst-row"><button type="button" class="lst-add" data-dodaj data-id="${esc(id)}" data-n="${esc(nombre)}" aria-pressed="false" aria-label="Ajouter à la liste : ${esc(nombre)}">Ajouter à la liste</button> <button type="button" class="ul-add" data-ulub data-id="${esc(id)}" data-n="${esc(nombre)}" data-h="${esc(RUTA.get(p))}" aria-pressed="false" aria-label="Favoris : ${esc(nombre)}">Favoris</button> <a class="lst-link" href="${home}liste/">Voir la liste</a></p></div></div>
       <h2>Prix dans les enseignes</h2>
       <table class="rank kt-sheet"><thead><tr><th>#</th><th>Enseigne</th><th>Prix</th><th>Prix ${par || 'unitaire'}</th><th>Écart</th><th></th></tr></thead><tbody>
-      ${sieci.map((x, i) => `<tr data-siec="${esc(x.n)}"${i === 0 && sieci.length > 1 ? ' class="kt-win"' : ''}><td>${i + 1}</td><td>${brandIcon(x.n, home)}${esc(x.n)}${x.date ? `<small style="display:block"><a href="${home}magasins/${Number(x.magasin)}/">${esc(x.ville)} · ${data(x.date)}</a></small>` : ''}</td><td>${x.przed && x.przed > x.cena ? `<s>${eur(x.przed)}</s> ` : ''}<b>${eur(x.cena)}</b>${x.przed && x.przed > x.cena ? ' <em class="kt-promo">promotion</em>' : ''}</td><td>${x.jedn ? `${eur(x.jedn)}/${u}` : '–'}</td><td>${i === 0 ? (sieci.length > 1 ? 'le moins cher' : '–') : `+${eur(x.cena - min.cena)}`}</td><td>${x.url ? `<a class="kt-go" href="${esc(x.url)}" target="_blank" rel="nofollow noopener">Voir sur le site →</a>` : ''}</td></tr>`).join('')}
+      ${sieci.map((x, i) => `<tr data-siec="${esc(x.n)}"${i === 0 && sieci.length > 1 ? ' class="kt-win"' : ''}><td>${i + 1}</td><td>${brandIcon(x.n, home)}${esc(x.n)}${x.url ? `<small style="display:block">Site officiel · ${data(x.date)}</small>` : x.date ? `<small style="display:block"><a href="${home}magasins/${Number(x.magasin)}/">${esc(x.ville)} · ${data(x.date)}</a></small>` : ''}</td><td>${x.przed && x.przed > x.cena ? `<s>${eur(x.przed)}</s> ` : ''}<b>${eur(x.cena)}</b>${x.przed && x.przed > x.cena ? ' <em class="kt-promo">promotion</em>' : ''}</td><td>${x.jedn ? `${eur(x.jedn)}/${u}` : '–'}</td><td>${i === 0 ? (sieci.length > 1 ? 'le moins cher' : '–') : `+${eur(x.cena - min.cena)}`}</td><td>${x.url ? `<a class="kt-go" href="${esc(x.url)}" target="_blank" rel="nofollow noopener">Voir sur le site →</a>` : ''}</td></tr>`).join('')}
       </tbody></table>
       ${p[9]?.length > sieci.length ? `<details class="kt-releves"><summary>Voir les ${p[9].length} magasins observés</summary><ul>${p[9].map(([k,v])=>`<li><a href="${home}magasins/${v[6]}/">${esc(D.cadenas[k].n)} · ${esc(v[5])}</a> · ${data(v[4])} · <strong>${eur(v[0])}</strong></li>`).join('')}</ul></details>` : ''}
-      <p class="note">Relevés locaux Open Prices, hors promotions signalées. Les prix sont indicatifs et peuvent varier selon le magasin et la ville. ${p[7] ? 'Le même produit est reconnu d’une enseigne à l’autre grâce à son code-barres.' : 'Cette référence est propre à ce magasin.'}</p>
+      <p class="note">${p[11]?'Le tarif peut dépendre du point de vente.':'Relevés locaux Open Prices, hors promotions signalées.'} Les prix sont indicatifs et peuvent varier selon le magasin et la ville. ${p[7] ? 'Le même produit est reconnu d’une enseigne à l’autre grâce à son code-barres.' : p[11]?'Référence du site de l’enseigne, sans rapprochement automatique par nom.':'Cette référence est propre à ce magasin.'}</p>
       ${taniej.length ? `<h2>Moins cher : produits similaires</h2><p>Produits similaires de la même catégorie, moins chers ${par}.</p><ul class="kt-taniej">${taniej.map(x => `<li><a href="${home}${RUTA.get(x.p)}">${esc(x.p[0])}${x.p[1] && !x.p[0].includes(x.p[1]) ? ` <small>${esc(x.p[1])}</small>` : ''}</a><span class="kt-t-siec">${brandIcon(D.cadenas[x.j.k].n, home)}${esc(D.cadenas[x.j.k].n)}</span><span class="kt-t-cena"><b>${eur(x.j.jedn)}/${u}</b><em>${x.pct}\u00a0% moins cher ${par}</em></span></li>`).join('')}</ul>` : ''}
       ${sklad(p[7], p[4])}
       ${podobne.length ? `<h2>Produits similaires</h2><ul class="kt-similar">${podobne.map(x => { const m = Math.min(...Object.values(x[5]).map(v => v[0])); return `<li><a href="${home}${RUTA.get(x)}">${esc(x[0])}</a> <span>dès ${eur(m)}</span></li>` }).join('')}</ul>` : ''}
@@ -242,18 +244,18 @@ function strony() {
     out.push({ path: 'prix/marques-distributeur/', title: 'Marques de distributeur : quelle enseigne est la moins chère', section: 'prix', realne: true, crumbs: [['Prix', 'prix/']],
       description: 'Comparaison des marques de distributeur des supermarchés : prix au kilo, au litre ou à la pièce des produits de base.',
       html: `<h1>Marques de distributeur : où est-ce le moins cher</h1>
-      <p class="lede">Pour chaque produit de base, nous retenons l’équivalent le moins cher en marque de distributeur de chaque enseigne. Quand une enseigne n’a pas de marque propre dans la catégorie, nous affichons son produit le moins cher, signalé par un astérisque.</p>
+      <p class="lede">Pour chaque produit de base, nous retenons l’équivalent le moins cher en marque de distributeur de chaque enseigne. Une case vide signifie qu’aucun relevé de notre sélection ne correspond à cette enseigne.</p>
       ${D.marki.length ? `<h2>Qui gagne le plus souvent</h2><ol class="kt-rank">${ranking.map(k => `<li>${brandIcon(D.cadenas[k].n, home)}<b>${esc(D.cadenas[k].n)}</b> <span>la moins chère pour ${liczba(wygrane[k], 'produit', 'produits')}</span></li>`).join('')}</ol>
       <h2>Prix à l’unité</h2>
       <div class="kt-wrap"><table class="kt kt-mw"><thead><tr><th scope="col">Produit</th>${uzyte.map(k => `<th scope="col">${brandIcon(D.cadenas[k].n, home)}<span>${esc(D.cadenas[k].n)}</span></th>`).join('')}</tr></thead><tbody>
       ${D.marki.map(m => {
         const min = Math.min(...Object.values(m.cadenas).map(v => v[0]))
-        return `<tr><th scope="row"><a href="${home}prix/${m.slug}/">${esc(m.nombre)}</a><small>${PAR[m.unidad] || m.unidad}</small></th>${uzyte.map(k => {
+        return `<tr id="${m.slug}"><th scope="row"><a href="${home}prix/${m.slug}/">${esc(m.nombre)}</a><small>${PAR[m.unidad] || m.unidad}</small></th>${uzyte.map(k => {
           const v = m.cadenas[k]
-          return v ? `<td data-s="${esc(D.cadenas[k].n)}"${v[0] === min ? ' class="kt-best"' : ''} title="${esc(v[1])} · ${eur(v[2])}">${eur(v[0])}${v[3] ? '' : ' <abbr title="pas une marque de distributeur">*</abbr>'}<small>${esc(v[1].length > 34 ? v[1].slice(0, 33) + '…' : v[1])}</small></td>` : '<td class="kt-no">–</td>'
+          return v ? `<td data-s="${esc(D.cadenas[k].n)}"${v[0] === min ? ' class="kt-best"' : ''} title="${esc(v[1])} · ${eur(v[2])}"><a href="${home}magasins/${v[7]}/">${eur(v[0])}</a><small>${esc(v[6])} · ${data(v[5])}</small><small>${esc(v[1].length > 34 ? v[1].slice(0, 33) + '…' : v[1])}</small></td>` : '<td class="kt-no">–</td>'
         }).join('')}</tr>`
       }).join('')}</tbody></table></div>
-      <p class="note">* produit le moins cher de l’enseigne, pas une marque de distributeur. Nous comparons le prix au kilo, au litre ou à la pièce.</p>` : '<p>La comparaison arrive bientôt.</p>'}${zrodla()}` })
+      <p class="note">Les références et les villes peuvent différer. Le tableau compare les prix unitaires observés, sans garantie de disponibilité.</p>` : '<p>La comparaison arrive bientôt.</p>'}${zrodla()}` })
   }
   return out
 }

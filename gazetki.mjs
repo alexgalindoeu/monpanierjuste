@@ -1,15 +1,19 @@
 // Sección «Prospectus» (folletos semanales): solo enlaces al prospectus oficial de cada cadena, sin copiar folletos.
 // Las URL hay que comprobarlas a mano (200 OK) antes de añadirlas; las cadenas sin URL verificada no tienen página.
 import catalog from './data.js'
-import { lokal, PROMO_PROPIA } from './sections-data.mjs'
+import { lokal } from './sections-data.mjs'
 import { KATALOG, RUTA } from './katalog.mjs'
 const { storePath, brandIcon } = catalog
 // Enseigne → URL de su página oficial de prospectus. Ejemplo: Lidl: 'https://www.lidl.fr/…'
 export const GAZETKI = {
+ Picard:'https://catalogues.picard.fr/home/',
+ Biocoop:'https://www.biocoop.fr/landings/promotions.html',
+ Naturalia:'https://www.naturalia.fr/promotions',
+ 'La Vie Claire':'https://www.lavieclaire.com/nos-catalogues/',
  Carrefour:'https://www.carrefour.fr/catalogue',
  'Intermarché':'https://www.intermarche.com/accueil/catalogues',
- 'Super U':'https://www.magasins-u.com/promotions/tous-les-catalogues',
- 'U Express':'https://www.magasins-u.com/promotions/tous-les-catalogues',
+ 'Système U':'https://www.magasins-u.com/promotions/tous-les-catalogues',
+
  Lidl:'https://www.lidl.fr/c/catalogues-en-ligne/s10017753',
  Auchan:'https://www.auchan.fr/catalogue/',
  Aldi:'https://www.aldi.fr/catalogues.html',
@@ -23,42 +27,40 @@ const faq = items => ({
   ld: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') } })) }
 })
 const chains = () => KATALOG ? KATALOG.cadenas.map((c, k) => ({ k, n: c.n, loc: lokal(c.n), url: GAZETKI[c.n], slug: storePath(c.n).split('/')[1] })).filter(x => x.url) : []
-// Solo promociones de la propia cadena (PROMO_PROPIA); las de plataformas de reparto no cuentan.
-const promosOf = (k, lim) => !PROMO_PROPIA.has(KATALOG.cadenas[k].n) ? [] : KATALOG.productos.filter(p => p[5][k] && p[5][k][2] > p[5][k][0])
-  .map(p => ({ p, k, off: 1 - p[5][k][0] / p[5][k][2] })).sort((a, b) => b.off - a.off || a.p[0].localeCompare(b.p[0], 'fr')).slice(0, lim)
-const row = (home, { p, k, off }, conEnseigne) => { const v = p[5][k]
-  return `<tr><th scope="row"><a href="${home}${RUTA.get(p)}">${esc(p[0])}</a>${p[1] ? `<small>${esc(p[1])}</small>` : ''}</th>${conEnseigne ? `<td>${brandIcon(KATALOG.cadenas[k].n, home)}${esc(KATALOG.cadenas[k].n)}</td>` : ''}<td>${eur(v[0])}</td><td><s>${eur(v[2])}</s></td><td class="kt-best">−${Math.round(off * 100)}\u00a0%</td></tr>` }
-const table = (home, rows, conEnseigne) => `<div class="kt-wrap"><table class="kt"><thead><tr><th scope="col">Produit</th>${conEnseigne ? '<th scope="col">Enseigne</th>' : ''}<th scope="col">Prix</th><th scope="col">Prix habituel</th><th scope="col">Réduction</th></tr></thead><tbody>${rows.map(r => row(home, r, conEnseigne)).join('')}</tbody></table></div>`
 
-export function gazetkiPages() {
-  const cs = chains()
-  const pages = [], crumbs = [['Prospectus', 'prospectus/']]
-  {
-    const home = '../'
-    const top = cs.flatMap(x => promosOf(x.k, 5)).sort((a, b) => b.off - a.off).slice(0, 15)
-    const q = faq([['Où trouver les prospectus des magasins ?', 'Sur cette page, nous rassemblons les liens vers les pages officielles des prospectus des enseignes. En cliquant, vous arrivez sur le site du magasin.'],
-      ['À quelle fréquence les prospectus changent-ils ?', 'La plupart des enseignes publient de nouveaux prospectus chaque semaine, mais chacune indique ses dates exactes sur son site.'],
-      ['Copiez-vous les prospectus ?', 'Non. Nous faisons seulement un lien vers les pages officielles des enseignes. À côté, nous montrons les promotions de notre catalogue, c’est-à-dire les prix inférieurs au prix habituel.']])
-    pages.push({ path: 'prospectus/', title: 'Prospectus promotionnels des magasins', section: 'prospectus', realne: true,
-      description: (cs.length ? `Prospectus en cours : ${cs.slice(0, 4).map(x => x.n).join(', ')} et d’autres. Liens vers les prospectus officiels et promotions de la semaine.` : 'Liens vers les prospectus officiels des enseignes et promotions de la semaine de notre catalogue.').slice(0, 159), head: ld(q.ld),
-      html: `<h1>Prospectus promotionnels des magasins</h1><p class="lede">Liens vers les prospectus officiels des enseignes et les plus fortes promotions de la semaine de notre catalogue. Les prix sont indicatifs.</p>
-      ${cs.length ? `<div class="chain-cards">${cs.map(x => `<article class="chain-card"><h3><a href="${home}prospectus/${x.slug}/">${brandIcon(x.n, home)}Prospectus ${esc(x.n)}</a></h3><p class="chain-links"><a href="${esc(x.url)}" rel="noopener" target="_blank">Prospectus officiel →</a><a href="${home}prospectus/${x.slug}/">Promotions ${x.loc} →</a></p></article>`).join('')}</div>` : '<p>Les premiers prospectus arrivent bientôt.</p>'}
-      ${top.length ? `<h2>Les plus fortes promotions de la semaine</h2>${table(home, top, true)}` : ''}
-      <h2>Questions sur les prospectus</h2>${q.html}` })
-  }
-  for (const x of cs) {
-    const home = '../../', N = esc(x.n), pr = promosOf(x.k, 30)
-    const q = faq([[`Quand sort le nouveau prospectus ${N} ?`, `Les nouveaux prospectus paraissent en général chaque semaine. ${N} indique la date et la durée de validité exactes sur sa <a href="${esc(x.url)}" rel="noopener" target="_blank">page officielle des prospectus</a>.`],
-      [`Où trouver le prospectus ${N} ?`, `Le prospectus officiel est sur le site de l’enseigne : <a href="${esc(x.url)}" rel="noopener" target="_blank">${esc(x.url)}</a>. Nous faisons seulement un lien, nous ne copions pas les prospectus.`],
-      ['Les prix du prospectus sont-ils les mêmes que chez vous ?', 'Pas toujours. Nous affichons les prix de notre catalogue pour lesquels le prix actuel est inférieur au prix habituel. Les prix sont indicatifs : vérifiez-les en magasin.']])
-    pages.push({ path: `prospectus/${x.slug}/`, title: `Prospectus ${x.n}`, section: 'prospectus', realne: true, crumbs,
-      description: `Prospectus ${x.n} : lien vers le prospectus officiel et promotions ${x.loc} de notre catalogue. Quand sort le prochain ?`.slice(0, 159), head: ld(q.ld),
-      html: `<h1>${brandIcon(x.n, home)}Prospectus ${N}</h1><p class="lede">Le prospectus officiel et les promotions ${x.loc} de notre catalogue.</p>
-      <p><a class="kt-cta" href="${esc(x.url)}" rel="noopener" target="_blank">Ouvrir le prospectus ${N} sur le site de l’enseigne →</a></p>
-      <h2>Promotions ${x.loc} cette semaine</h2>${pr.length ? table(home, pr, false) : (PROMO_PROPIA.has(x.n) ? '<p>Aucun produit de nos données n’affiche actuellement un prix inférieur au prix habituel.</p>' : `<p>Les promotions en cours ${x.loc} sont dans le <a href="${esc(x.url)}" rel="noopener" target="_blank">prospectus officiel</a>. Les prix habituels de cette enseigne se comparent dans notre catalogue.</p>`)}
-      <p class="pill-links"><a href="${home}${storePath(x.n)}">Prix ${x.loc} →</a><a href="${home}prospectus/">Tous les prospectus →</a></p>
-      <h2>Questions sur le prospectus ${N}</h2>${q.html}` })
-  }
-  return pages
+const articles = new Map((KATALOG?.productos || []).filter(p=>p[7]).map(p=>[p[7],p]))
+const libelle = n => n==='E.Leclerc' ? 'Accès aux catalogues' : ['Naturalia','Biocoop'].includes(n) ? 'Offres en magasin' : 'Prospectus'
+export function historique(home,enseigne) {
+ const rows=(KATALOG?.promotions||[]).filter(x=>!enseigne||x.enseigne===enseigne)
+ if(!rows.length)return ''
+ return `<h3>Réductions déjà observées</h3>
+ <p class="note">Ces relevés Open Prices sont datés. Ils ne garantissent pas qu’une promotion est toujours valable. Ils sont exclus des comparaisons de paniers.</p>
+ <div class="kt-wrap"><table class="kt"><thead><tr><th>Article</th><th>Magasin</th><th>Date</th><th>Prix habituel</th><th>Prix observé</th></tr></thead><tbody>${rows.map(x=>{
+  const p=articles.get(x.code)
+  return `<tr><th scope="row">${p?`<a href="${home}${RUTA.get(p)}">${esc(x.nom)}</a>`:esc(x.nom)}<small>EAN ${esc(x.code)}</small></th><td><a href="https://prices.openfoodfacts.org/locations/${Number(x.magasin)}">${esc(x.enseigne)} · ${esc(x.ville)}</a></td><td>${esc(x.date.split('-').reverse().join('/'))}</td><td>${eur(x.habituel)}</td><td class="kt-best">${eur(x.prix)}</td></tr>`
+ }).join('')}</tbody></table></div>`
 }
-export const GAZETKI_COUNT = chains().length + 1
+export function gazetkiPages(){
+ const cs=chains(), home='../'
+ const pages=[{path:'prospectus/',title:'Prospectus et offres des supermarchés',section:'prospectus',realne:true,
+ description:'Consultez les catalogues officiels de vos magasins et les réductions déjà relevées, avec la date et la ville.',
+ html:`<h1>Prospectus et offres des supermarchés</h1><p class="lede">Choisissez une enseigne. Sur son site, vérifiez le magasin et la période de validité avant de préparer votre liste.</p>
+ <div class="chain-cards">${cs.map(x=>`<article class="chain-card"><h3><a href="../prospectus/${x.slug}/">${brandIcon(x.n,home)}${esc(x.n)}</a></h3><p class="chain-links"><a href="${esc(x.url)}" rel="noopener" target="_blank">${libelle(x.n)} ↗</a><a href="../${storePath(x.n)}">Prix relevés →</a></p></article>`).join('')}</div>
+ ${historique(home)}`}]
+ for(const x of cs){
+  const home='../../',nom=esc(x.n),titre=libelle(x.n)+' · '+nom
+  const questions=faq([
+   ['Comment vérifier une promotion ?', 'Sélectionnez votre magasin sur le site de l’enseigne. Vérifiez les dates, les quantités minimales et les conditions liées à la carte de fidélité.'],
+   ['La réduction est-elle incluse dans ma liste ?', 'Les estimations de la liste de courses utilisent les prix hors promotions signalées. Les prix en caisse peuvent donc être différents.']
+  ])
+  pages.push({path:'prospectus/'+x.slug+'/',title:titre,section:'prospectus',realne:true,crumbs:[['Prospectus','prospectus/']],
+   description:`Consultez les offres ${x.loc} sur le site officiel et retrouvez les prix observés dans les magasins.`,head:ld(questions.ld),
+   html:`<h1>${brandIcon(x.n,home)}${titre}</h1>
+   <p class="lede">Les dates et les offres peuvent varier selon le point de vente.</p>
+   <p><a class="kt-cta" href="${esc(x.url)}" rel="noopener" target="_blank">${libelle(x.n)} sur le site de ${nom} ↗</a></p>
+   <p class="pill-links"><a href="${home}${storePath(x.n)}">Prix ${x.loc} →</a><a href="../">Toutes les enseignes →</a></p>
+   ${historique(home,x.n)}<h2>Questions</h2>${questions.html}`})
+ }
+ return pages
+}
+export const GAZETKI_COUNT=chains().length+1

@@ -138,4 +138,49 @@ t('los productos al peso no se cruzan entre tiendas',()=>{
    assert.equal(p[9][0][1][0],p[9][0][1][1])
  }
 })
+
+
+t('comparaciones por familia con trazabilidad hasta el precio de tienda',()=>{
+ const articles=new Map(KATALOG.productos.map(p=>[p[7],p]))
+ for(const familles of [KATALOG.basicos,KATALOG.marki]){
+  for(const famille of familles){
+   assert.ok(Object.keys(famille.cadenas).length>=2)
+   for(const [k,[pu,,prix,propre,code,date,ville,magasin]] of Object.entries(famille.cadenas)){
+    const produit=articles.get(code)
+    assert.equal(produit[4],famille.unidad)
+    const v=produit[5][k]
+    assert.deepEqual([prix,pu,date,ville,magasin],[v[0],v[1],v[4],v[5],v[6]])
+    if(familles===KATALOG.marki)assert.equal(propre,1)
+   }
+  }
+ }
+})
+
+
+t('las rebajas del histórico no se usan como precios ordinarios',()=>{
+ const ordinaires=new Set(KATALOG.productos.flatMap(p=>(p[9]||[]).map(([,v])=>v[7])))
+ for(const promo of KATALOG.promotions||[]){
+  assert.ok(promo.prix>0 && promo.habituel>promo.prix)
+  assert.ok(!ordinaires.has(promo.id))
+ }
+})
+
+
+t('grandes enseignes et traçabilité des tarifs officiels',()=>{
+ const sites={'E.Leclerc':'www.e.leclerc',Aldi:'www.aldi.fr',Lidl:'www.lidl.fr',Picard:'www.picard.fr'}
+ const autorisees=new Set([...Object.keys(sites),'Carrefour','Intermarché','Système U','Monoprix','Auchan','Franprix','Grand Frais','Netto'])
+ const j=JSON.parse(ib.indeks)
+ for(const n of j.c) assert.ok(autorisees.has(n),n)
+ for(const p of KATALOG.productos.filter(p=>p[11])){
+   const x=p[11],v=p[5][j.c.indexOf(x.chain)]
+   assert.equal(new URL(x.url).hostname,sites[x.chain])
+   assert.equal(new URL(x.origin).hostname,sites[x.chain])
+   assert.equal(v[0],x.price)
+   assert.equal(v[1],x.unit)
+   assert.equal(v[3],x.url)
+   assert.equal(p[9].length,0)
+   assert.ok(x.price>0 && x.unit>0)
+ }
+ assert.equal(j.direct.filter(Boolean).length,KATALOG.productos.filter(p=>p[11]).length)
+})
 console.log(n,'pruebas')

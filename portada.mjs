@@ -10,7 +10,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const NBSP = '\u00a0'
 const eur = g => (g / 100).toFixed(2).replace('.', ',') + NBSP + '€'
 
-// Productos básicos que se muestran primero en «Où c’est moins cher aujourd’hui» (slugs de BASICS).
+// Productos básicos que se muestran primero en «Les produits du quotidien» (slugs de BASICS).
 const BASICOS = []
 const FOTO_PEQUENA = ['w_360,h_360', 'w_240,h_240']
 
@@ -57,8 +57,8 @@ function basicos() {
     // Ahorro frente a la media por unidad de las cadenas que lo venden.
     const media = filas.reduce((s, f) => s + f[1][0], 0) / filas.length
     const pct = Math.round((media - v[0]) / media * 100)
-    const ahorro = pct >= 1 ? `<b class="pt-ahorro">−${pct}${NBSP}%</b><span>vs moyenne</span>` : '<span>–</span>'
-    const p = productoDe(k, v[1], v[2])
+    const ahorro = pct >= 1 ? `<b class="pt-ahorro">−${pct}${NBSP}%</b><span>vs moyenne des minima</span>` : '<span>–</span>'
+    const p = v[4] ? D.productos.find(x=>x[7]===v[4]) : productoDe(k, v[1], v[2])
     return `<tr><th scope="row"><a href="prix/${b.slug}/">${esc(b.nombre)}</a></th><td class="pt-donde">${logo(D.cadenas[k].n)}<span>${esc(D.cadenas[k].n)}</span></td><td class="pt-precio"><b>${eur(v[0])}</b><span>/${u}</span></td><td class="pt-oszcz">${ahorro}</td><td class="pt-akcja">${p ? botonLista(p) : ''}</td></tr>`
   }).join('')
 }
@@ -114,14 +114,11 @@ function tarjeta(c) {
 
 function marcas() {
   const filas = []
-  const usadas = new Set()
   for (const m of D.marki) {
     const e = Object.entries(m.cadenas).sort((a, b) => a[1][0] - b[1][0])
-    if (e.length < 4 || !e[0][1][3]) continue
+    if (e.length < 2 || !e[0][1][3]) continue
     const n = D.cadenas[e[0][0]].n
-    if (usadas.has(n) && filas.length < 3) continue
-    usadas.add(n)
-    filas.push(`<li><a href="prix/${m.slug}/"><span class="pt-m-nombre">${esc(m.nombre)}</span><span class="pt-m-donde">le moins cher : ${logo(n)}<span>${esc(n)}</span></span><span class="pt-m-precio"><b>${eur(e[0][1][0])}</b><span>/${JEDN[m.unidad] || m.unidad}</span></span></a></li>`)
+    filas.push(`<li><a href="prix/marques-distributeur/#${m.slug}"><span class="pt-m-nombre">${esc(m.nombre)}</span><span class="pt-m-donde">le moins cher : ${logo(n)}<span>${esc(n)}</span></span><span class="pt-m-precio"><b>${eur(e[0][1][0])}</b><span>/${JEDN[m.unidad] || m.unidad}</span></span></a></li>`)
     if (filas.length === 4) break
   }
   return filas.join('')
@@ -153,13 +150,13 @@ export function contenidoPortada() {
    <button type="submit" class="szk-go">Rechercher</button>
   </form>
   <p class="pt-chips"><span>Populaires :</span>${CHIPS.map(([q, ico]) => `<a href="recherche/?q=${encodeURIComponent(q)}"><img src="iconos/${ico}.svg" width="22" height="22" alt="">${esc(q)}</a>`).join('')}</p>
-  ${total ? `<p class="pt-ufamy">${totalTxt}${NBSP}produits · ${D.productos.filter(p=>Object.keys(p[5]).length>1).length} dans plusieurs enseignes · <a href="prix/">Voir les écarts →</a></p>` : '<p class="pt-ufamy">Catalogue en préparation · <a href="liste/">Créer ma liste de courses →</a></p>'}
+  ${total ? `<p class="pt-ufamy">${totalTxt}${NBSP}produits · ${D.productos.filter(p=>Object.keys(p[5]).length>1).length} dans plusieurs enseignes · <a href="produits/sites-officiels/">${D.productos.filter(p=>p[11]).length} prix sur les sites officiels →</a></p>` : '<p class="pt-ufamy">Catalogue en préparation · <a href="liste/">Créer ma liste de courses →</a></p>'}
   <p class="pt-strefa" id="pt-strefa"><a href="zone/">Choisir votre département</a></p>
  </section>
  ${tiraLogos('')}
  ${filasBasicos ? `<section class="pt-bloque" aria-labelledby="pt-h-tanio">
-  <div class="pt-cab"><h2 id="pt-h-tanio">Où c’est moins cher aujourd’hui</h2><a href="prix/">Tous les produits de base →</a></div>
-  <table class="pt-tabla"><thead><tr><th scope="col">Produit</th><th scope="col">Le moins cher chez</th><th scope="col">Prix à l’unité</th><th scope="col">Économie</th><th scope="col"><span class="szk-sr">Liste de courses</span></th></tr></thead><tbody>${filasBasicos}</tbody></table>
+  <div class="pt-cab"><h2 id="pt-h-tanio">Les produits du quotidien</h2><a href="prix/">Tous les produits de base →</a></div>
+  <table class="pt-tabla"><thead><tr><th scope="col">Produit</th><th scope="col">Le moins cher chez</th><th scope="col">Prix à l’unité</th><th scope="col">Écart</th><th scope="col"><span class="szk-sr">Liste de courses</span></th></tr></thead><tbody>${filasBasicos}</tbody></table>
  </section>` : ''}
  ${echantillon ? `<section class="pt-bloque" aria-labelledby="pt-h-ecarts">
   <div class="pt-cab"><h2 id="pt-h-ecarts">Un produit, plusieurs prix</h2><a href="prix/">Comparer les prix →</a></div>
@@ -177,7 +174,7 @@ export function contenidoPortada() {
  </section>` : ''}
  ${marc ? `<section class="pt-bloque" aria-labelledby="pt-h-marki">
   <div class="pt-cab"><h2 id="pt-h-marki">Marques de distributeur</h2><a href="prix/marques-distributeur/">Comparaison des marques de distributeur →</a></div>
-  <p class="pt-lede">Les produits des marques de distributeur sont souvent bien moins chers que leurs équivalents de grande marque. Voyez où les acheter au meilleur prix.</p>
+  <p class="pt-lede">Comparez les prix au kilo ou au litre de notre sélection de marques de distributeur.</p>
   <ul class="pt-marki">${marc}</ul>
  </section>` : ''}
  <section class="pt-bloque pt-jak" aria-labelledby="pt-h-jak">
