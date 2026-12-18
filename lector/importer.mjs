@@ -8,6 +8,12 @@ const aliases={'Intermarché Hyper':'Intermarché','Centre Commercial E. Leclerc
 const accept=new Set(['E.Leclerc','Carrefour','Intermarché','Système U','Lidl','Aldi','Auchan','Monoprix','Picard','Franprix','Grand Frais','Netto'])
 Object.assign(aliases,{'Carrefour Market':'Carrefour','Carrefour City':'Carrefour','Carrefour Express':'Carrefour','Super U':'Système U','U Express':'Système U','Hyper U':'Système U'})
 const directs=JSON.parse(readFileSync(new URL('./officiels.json',import.meta.url)))
+// Conservar el enlace de origen en p[11].image, separado de las imágenes con permiso de visualización (p[8]).
+const images={'E.Leclerc':'media.e.leclerc',Aldi:'prd.an-pcm.com',Picard:'www.picard.fr',Lidl:'www.lidl.fr'}
+for(const o of directs)if(o.image){
+ const u=new URL(o.image)
+ if(u.origin!=='https://'+images[o.chain]||u.username||u.password||/\s/.test(o.image))throw Error('URL image non valide '+o.sku)
+}
 const valid=s=>typeof s==='string' && /^(?:\d{8}|\d{13})$/.test(s) && [...s].reverse().reduce((a,c,i)=>a+Number(c)*(i%2?3:1),0)%10===0
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim()
 const vrac={
@@ -100,7 +106,7 @@ for(const o of directs){
  if(j<0)j=catWeb.subs.push({s:slug(o.chain),n:o.chain})-1
  const prix=[o.price,o.unit,0,o.url,o.date,'Site officiel',null,o.sku,'']
  const pack=o.pack.replace(/^(?:la bo\u00eete|le sachet|la pi\u00e8ce) de /i,'').replace(/(\d)\.(\d)/g,'$1,$2').replace(/(\d)\s*(kg|g|ml|cl|l)$/i,'$1 $2').replace(/\s*x\s*/i,' \u00d7 ')
- produitsWeb.push([o.name,pack,cats.length,j,o.measure,{[k]:prix},'web-'+o.sku,'','',[],false,o])
+ produitsWeb.push([o.name,pack.replace(/^la bourriche (?:de |d')/i,''),cats.length,j,o.measure,{[k]:prix},'web-'+o.sku,'','',[],false,o])
 }
 if(produitsWeb.length)cats.push(catWeb)
 const productos=[...items.values(),...produitsWeb]

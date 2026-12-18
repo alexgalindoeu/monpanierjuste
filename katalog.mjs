@@ -109,13 +109,15 @@ function tabela(lista, home, conFiltros = false) {
 }
 const slugify = s => s.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const RUTA = new Map()
+const anciensNoms=JSON.parse(readFileSync(new URL('./lector/noms-historiques.json',import.meta.url)))
 if (D) {
   const usadas = new Set()
   for (const p of D.productos) {
     const c = D.cats[p[2]], s = c.subs[p[3]]
     const id = slugify(String(p[6]))
     let corto = p[7] ? id.slice(-8) : id, r
-    do { r = `produits/${c.s}/${s.s}/${slugify(p[12]?.name ?? p[0]).slice(0, 60).replace(/-$/, '')}-${corto}/`; corto = id.slice(-(corto.length + 4)) + (corto.length >= id.length ? usadas.size : '') } while (usadas.has(r))
+    const nomLien=anciensNoms[p[11]?.sku] ?? p[12]?.name ?? p[0]
+    do { r = `produits/${c.s}/${s.s}/${slugify(nomLien).slice(0, 60).replace(/-$/, '')}-${corto}/`; corto = id.slice(-(corto.length + 4)) + (corto.length >= id.length ? usadas.size : '') } while (usadas.has(r))
     usadas.add(r); RUTA.set(p, r)
   }
 }

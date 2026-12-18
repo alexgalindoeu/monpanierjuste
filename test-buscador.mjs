@@ -177,9 +177,14 @@ t('grandes enseignes et traçabilité des tarifs officiels',()=>{
    assert.equal(new URL(x.origin).hostname,sites[x.chain])
    assert.equal(v[0],x.price)
    assert.equal(v[1],x.unit)
-   const milli=Math.round(S.rozmiar(p[1]).q*1000)
-   assert.equal(v[1],Math.round(v[0]*1000/milli),x.sku)
+   const micro=Math.round(S.rozmiar(p[1]).q*1e6)
+   assert.equal(v[1],Math.round(v[0]*1e6/micro),x.sku)
    assert.equal(v[3],x.url)
+   if(x.image){
+     assert.equal(new URL(x.image).protocol,'https:')
+     assert.ok(!/\s/.test(x.image))
+     if(['Picard','E.Leclerc'].includes(x.chain))assert.ok(x.image.includes(x.sku.split('-').at(-1)))
+   }
    assert.equal(p[9].length,0)
    assert.ok(x.price>0 && x.unit>0)
  }
