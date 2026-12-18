@@ -36,7 +36,7 @@ export function comparerFamilles(produits,enseignes) {
    for(const [k,v] of Object.entries(p[5])){
     if(!(v[1]>0))continue
     const nom=[p[0],p[1]].filter(Boolean).join(' · ')
-    candidats.push([Number(k),nom,v[0],v[1],code,v[4],v[5],v[6],+propre(enseignes[k].n,p[1])])
+    candidats.push([Number(k),nom,v[0],v[1],code,v[4],v[5],v[6],+propre(enseignes[k].n,p[12]?.brand ?? p[1])])
    }
   }
   candidats.sort((a,b)=>a[3]-b[3]||a[2]-b[2]||a[0]-b[0])

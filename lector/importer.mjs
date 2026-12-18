@@ -79,9 +79,9 @@ for(const x of rows){
  if(!cat){cat={n:a,s:slug(a),subs:[]};cats.push(cat)}
  if(!cat.subs.some(s=>s.n===b))cat.subs.push({n:b,s:slug(b)})
  const u=x.frais&&x.unit==='piece'?'piece':x.qty>0&&x.qty<=30000?({ml:'l',g:'kg'}[x.unit]||''):''
- const q=x.frais?(u==='kg'?'1 kg':'1 pièce')+' · '+x.n+' · '+x.city:u?(x.qty>=1000?(x.qty/1000).toLocaleString('fr-FR')+' '+u:x.qty+' '+x.unit):''
+ const q=x.frais?(u==='kg'?'1 kg':'1 pièce')+' · '+x.n+' · '+x.city:u?(x.qty>=1000?(x.qty/1000).toLocaleString('fr-FR')+' '+u:String(x.qty).replace('.',',')+' '+x.unit):''
  const brand=x.brand.length<=35&&!/[<>]/.test(x.brand)&&!x.name.toLowerCase().includes(x.brand.toLowerCase())?x.brand:''
- items.set(x.code,[x.name,[brand,q].filter(Boolean).join(' · '),cats.indexOf(cat),cat.subs.findIndex(s=>s.n===b),u,{},x.code,x.frais?'':x.code,x.photo])
+ items.set(x.code,[[brand,x.name].filter(Boolean).join(' '),q,cats.indexOf(cat),cat.subs.findIndex(s=>s.n===b),u,{},x.code,x.frais?'':x.code,x.photo,[],false,null,brand?{brand,name:x.name}:null])
  }
  const p=items.get(x.code),k=cadenas.findIndex(c=>c.n===x.n)
  const prix=[x.price,x.frais?x.price:p[4]&&x.qty>0&&x.unit===(p[4]==='kg'?'g':'ml')?Math.round(x.price*1000/x.qty):0,0,'',x.date,x.city,x.loc,x.id,x.dep]
@@ -99,7 +99,8 @@ for(const o of directs){
  let j=catWeb.subs.findIndex(sub=>sub.n===o.chain)
  if(j<0)j=catWeb.subs.push({s:slug(o.chain),n:o.chain})-1
  const prix=[o.price,o.unit,0,o.url,o.date,'Site officiel',null,o.sku,'']
- produitsWeb.push([o.name,o.pack,cats.length,j,o.measure,{[k]:prix},'web-'+o.sku,'','',[],false,o])
+ const pack=o.pack.replace(/^(?:la bo\u00eete|le sachet|la pi\u00e8ce) de /i,'').replace(/(\d)\.(\d)/g,'$1,$2').replace(/(\d)\s*(kg|g|ml|cl|l)$/i,'$1 $2').replace(/\s*x\s*/i,' \u00d7 ')
+ produitsWeb.push([o.name,pack,cats.length,j,o.measure,{[k]:prix},'web-'+o.sku,'','',[],false,o])
 }
 if(produitsWeb.length)cats.push(catWeb)
 const productos=[...items.values(),...produitsWeb]

@@ -115,7 +115,7 @@ if (D) {
     const c = D.cats[p[2]], s = c.subs[p[3]]
     const id = slugify(String(p[6]))
     let corto = p[7] ? id.slice(-8) : id, r
-    do { r = `produits/${c.s}/${s.s}/${slugify(p[0]).slice(0, 60).replace(/-$/, '')}-${corto}/`; corto = id.slice(-(corto.length + 4)) + (corto.length >= id.length ? usadas.size : '') } while (usadas.has(r))
+    do { r = `produits/${c.s}/${s.s}/${slugify(p[12]?.name ?? p[0]).slice(0, 60).replace(/-$/, '')}-${corto}/`; corto = id.slice(-(corto.length + 4)) + (corto.length >= id.length ? usadas.size : '') } while (usadas.has(r))
     usadas.add(r); RUTA.set(p, r)
   }
 }
