@@ -253,7 +253,7 @@
     if (!r) { const m = /(\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l)(?![a-ząćęłńóśźż]))/i.exec(d.n[i]); r = m && rozmiar(m[1]) }
     return r ? { u: r.u, v: cena / r.q } : null
   }
-  const RANGA = { kg: 0, l: 1, szt: 2 }
+  const RANGA = { kg: 0, l: 1, pièce: 2 }
   // Aplica «solo comparables», rango de precio y orden sobre los índices ya ordenados por relevancia (el empate conserva esa relevancia).
   function zastosuj(idx) {
     if (!sortuj && !filtryAktywne()) return idx

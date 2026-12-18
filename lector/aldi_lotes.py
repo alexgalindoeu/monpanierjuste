@@ -24,13 +24,14 @@ mapping=host+'/sitemaps/.aldi-nord-sitemap-pages.xml'
 if not robots.can_fetch(agent,mapping):raise RuntimeError(mapping)
 tree=ElementTree.fromstring(fetch(mapping))
 urls=[x.text for x in tree.findall('.//{*}loc') if x.text and x.text.startswith(host+'/produits/') and re.fullmatch(
-    r'/produits/(boissons|charcuterie|epicerie-salee|epicerie-sucree|pain-viennoiserie|produits-laitiers|surgeles|viande-poisson)/[a-z0-9-]+.html',x.text[len(host):])]
+    r'/produits/(?:(?:boissons|charcuterie|epicerie-salee|epicerie-sucree|pain-viennoiserie|produits-laitiers|surgeles|viande-poisson)(?:/[a-z0-9-]+)?|hygiene-beaute-bebe/produits-pour-bebe|produits-festifs-noel)\.html',x.text[len(host):])]
 print(len(urls),'secciones',flush=True)
 for url in sorted(set(urls)):
     if not robots.can_fetch(agent,url):continue
     file=root/(url.split('/produits/')[1].replace('/','_')+'.json')
     if file.exists():continue
     data=fetch(url).decode('utf8')
-    if 'product-tile' not in data:raise RuntimeError('Revisar HTML '+url)
+    if 'product-tile' not in data and ('www.aldi.fr/produits/' not in data or '<h1' not in data):
+        raise RuntimeError('Revisar HTML '+url)
     file.write_text(json.dumps(dict(url=url,html=data),ensure_ascii=False),'utf8')
     print(file.name,data.count('class="product-tile"'),flush=True)

@@ -193,7 +193,7 @@ t('grandes enseignes et traçabilité des tarifs officiels',()=>{
 if(KATALOG) t('marca en el nombre y cantidad legible por el buscador',()=>{
  for(const p of KATALOG.productos){
    if(p[12]) assert.equal(p[0],p[12].brand+' '+p[12].name)
-   if(p[11] || (p[7] && p[4])) assert.equal(S.rozmiar(p[1])?.u,p[4],p[1])
+   if(p[11] || (p[7] && p[4])) assert.equal(S.rozmiar(p[1])?.u,p[4]==='piece'?'pièce':p[4],p[1])
  }
  assert.equal(S.rozmiar('6 × 25 cl').q,1.5)
 })

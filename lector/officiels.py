@@ -16,10 +16,10 @@ def add(chain,sku,name,price,pack,url,origin,unit=0,measure='',until='',note='',
  if not name or not 0<float(price)<200 or not url.startswith('https://www.') or '<' in name or '>' in name:return
  if name.isupper():name=name.capitalize()
  # Comparar el total del lote con la tarifa anunciada antes de redondear.
- size=re.search(r'(?:(\d+)\s*[x\u00d7]\s*)?(\d+(?:[.,]\d+)?)\s*(ml|cl|l|kg|g)$',norm(pack),re.I)
+ size=re.search(r'(?:(\d+)\s*[x\u00d7]\s*)?(\d+(?:[.,]\d+)?)\s*(ml|cl|l|kg|g|pièces)$',norm(pack),re.I)
  if not size:return
  suffix=size[3].lower()
- if measure!=('kg' if suffix in ('g','kg') else 'l'):return
+ if measure!=('piece' if suffix=='pièces' else 'kg' if suffix in ('g','kg') else 'l'):return
  quantity=Decimal(size[2].replace(',','.'))*int(size[1] or 1)/{'ml':1000,'cl':100,'g':1000}.get(suffix,1)
  cents=Decimal(str(price))*100
  if quantity<=0 or cents!=int(cents):return
@@ -53,10 +53,20 @@ def aldi(s,url,name,sku,href):
  pack=field(s,'tag-sales-unit')
  base=field(s,'tag-base-price')
  if not price or not pack or not re.fullmatch(r'\d+[.,]\d{2}',price):return
- m=re.search(r'(KG|L)\s*=\s*(\d+[.,]\d+)',base,re.I)
+ m=re.search(r'(KG|L|PIECE)\s*=\s*(\d+[.,]\d+)',base,re.I)
  if not m:return
  photo=re.search(r'(?:<img data-testid="image"[^>]+ src=|property="og:image" content=)"(https://prd.an-pcm.com/[^"]+)"',s)
- add('Aldi',sku,name,price.replace(',','.'),pack.lower(),href,url,m[2].replace(',','.'),m[1].lower(),until=until,image=photo[1].split()[0] if photo else '')
+ price=price.replace(',','.')
+ unit=m[2].replace(',','.')
+ measure=m[1].lower()
+ if measure=='piece':
+  eggs=re.search(r'\b(6|12|30) (?:oe|œ)ufs\b',name,re.I)
+  if not eggs or pack.lower()!='la boite' or Decimal(unit)!=Decimal(price):return
+  pack=eggs[1]+' pièces'
+  name=name[:eggs.start()]+'Œufs'+name[eggs.end():]
+  unit=Decimal(price)/int(eggs[1])
+ if pack.lower()=='le kg' and measure=='kg' and Decimal(price)==Decimal(unit):pack='1 kg'
+ add('Aldi',sku,name,price,pack.lower(),href,url,unit,measure,until=until,image=photo[1].split()[0] if photo else '')
 url='https://www.aldi.fr/fiches-produits/lait-demi-ecreme-1870.html'
 aldi(page('aldi'),url,'Lait demi-écrémé Milsani','1870',url)
 def sections():
@@ -73,6 +83,7 @@ for url,source in sections():
   brand=field(t,'brand-name').replace('®','').strip()
   name=field(t,'product-name')
   if not name:continue
+  if '/hygiene-beaute-bebe/' in url and not name.startswith('LAIT DE CROISSANCE'):continue
   aldi(t,url,(brand.title()+' ' if brand.lower() not in name.lower() else '')+name.capitalize(),m[2],m[1])
 url='https://www.picard.fr/rayons/pizzas-et-tartes/pizzas'
 for t in page('picard').split('data-gtm="')[1:]:
