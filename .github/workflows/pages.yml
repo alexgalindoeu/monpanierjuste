@@ -23,6 +23,7 @@ concurrency:
 
 jobs:
   construir:
+    if: github.repository == 'alexgalindoeu/monpanierjuste' # el repositorio privado no publica nada
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

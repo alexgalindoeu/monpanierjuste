@@ -131,7 +131,7 @@
     try { await wczytaj() } catch { source.value = ''; return }
     d.p = tous.map((row,i)=>{
       if(source.value==='web')return d.direct[i]?row:[]
-      if(source.value==='releves')return d.direct[i]?[]:row
+      if(source.value==='releves')return d.direct[i]?[...new Map(d.local[i].map(([,offre])=>[offre&255,offre])).values()].sort((a,b)=>a-b):row
       if(source.value!=='zone')return row
       const prix = new Map()
       for (const [dep,offre] of d.local[i]) if (dep === zone.s && !prix.has(offre & 255)) prix.set(offre & 255, offre)
@@ -213,7 +213,7 @@
     const nazwy = ch.map(c => d.c[c]).join(', ')
     const idp = segment(d, i), nazwaLista = d.n[i] + (d.t[i] ? ' ' + d.t[i] : '')
     return `<li class="szk-item"><a href="${home}${sciezka(d, i)}"><span class="szk-ph">${u ? `<img src="${esc(u)}" data-i="${i}" alt="" width="48" height="48" loading="lazy">` : `<img data-i="${i}" alt="" width="48" height="48" loading="lazy">`}</span>` +
-      `<span class="szk-nm"><strong title="${esc(nazwaLista)}">${esc(d.n[i])}</strong>${d.t[i] ? `<small>${esc(d.t[i])}</small>` : ''}<small>${d.direct[i]?'Site officiel':'Open Prices'}</small></span>` +
+      `<span class="szk-nm"><strong title="${esc(nazwaLista)}">${esc(d.n[i])}</strong>${d.t[i] ? `<small>${esc(d.t[i])}</small>` : ''}<small>${['Open Prices','Site officiel','Sites officiels'][d.direct[i]||0]}</small></span>` +
       `<span class="szk-pr"><b>dès ${zl(cenaOd(i))}</b><span class="szk-lg" aria-hidden="true">${ch.map(logo).join('')}</span><span class="szk-sr">Enseignes : ${esc(nazwy)}</span></span></a>` +
       `<span class="kt-q" data-id="${esc(idp)}" data-n="${esc(nazwaLista)}"><button type="button" class="lst-add kt-add" data-dodaj data-id="${esc(idp)}" data-n="${esc(nazwaLista)}" aria-pressed="false" aria-label="Ajouter à la liste : ${esc(nazwaLista)}">Liste</button></span></li>`
   }

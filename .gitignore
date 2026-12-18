@@ -6,6 +6,7 @@ dist/
 
 # Precios leídos de las cadenas: solo en local, nunca en el repositorio
 lector/datos/
+exportaciones/
 *.log
 !ilustraciones/mapa.json
 !katalog/katalog.json

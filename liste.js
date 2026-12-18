@@ -394,7 +394,7 @@
     const l = czytaj()
     try { await wczytaj() } catch {}
     let w = null
-    if (d && idx && !l.some(x=>d.direct?.[idx.get(x.id)])) { const r = oblicz(d, l, idx, (strefa() || {}).s || null); w = r.naj || r.wyn.find(x => !x.poza) || null }
+    if (d && idx && !l.some(x=>d.direct?.[idx.get(x.id)]===1)) { const r = oblicz(d, l, idx, (strefa() || {}).s || null); w = r.naj || r.wyn.find(x => !x.poza) || null }
     kopiuj(tekst(l, d, idx, w), 'Liste copiée.')
   }
 
@@ -545,7 +545,7 @@
     if (on) { elItems.innerHTML = zakupy(l); elSklepy.innerHTML = ''; return }
     elItems.innerHTML = wiersze(l) + '<p><button type="button" class="lst-clear" data-a="clear">Vider la liste</button></p>'
     const connus = l.filter(x => !x.id.startsWith('libre_'))
-    const web = connus.filter(x => d?.direct?.[idx?.get(x.id)])
+    const web = connus.filter(x => d?.direct?.[idx?.get(x.id)] === 1) // 2 = precios en varias enseñas: entran en la comparación
     const terrain = connus.filter(x => !web.includes(x))
     const lignes = web.map(x => {
       const i=idx.get(x.id), e=d.p[i][0]

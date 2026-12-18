@@ -73,7 +73,7 @@ t('página registrada con los campos esperados',()=>{
 })
 t('tamaño del índice razonable',()=>{
  console.log('  index.txt',ib.indeks.length,'photos.txt',ib.fotos.length)
- assert.ok(ib.indeks.length<4e6) // ~40 000 productos: ~3 MB sin comprimir; se carga solo al buscar
+ assert.ok(ib.indeks.length<6e6) // ~50 000 productos: ~5 MB sin comprimir; se carga solo al buscar
 })
 
 
@@ -99,7 +99,7 @@ t('prix différenciés au-delà de seize enseignes',()=>{
    for(const e of j.p[i]){
      const v=ref[5][e & 255]
      assert.equal(e>>8,v[0])
-     assert.equal(j.dep[i][e&255],v[8]||'')
+     assert.equal((j.dep[i]||{})[e&255]||'',v[8]||'')
    }
  }
 })
@@ -167,7 +167,11 @@ t('las rebajas del histórico no se usan como precios ordinarios',()=>{
 
 
 t('grandes enseignes et traçabilité des tarifs officiels',()=>{
- const sites={'E.Leclerc':'www.e.leclerc',Aldi:'www.aldi.fr',Lidl:'www.lidl.fr',Picard:'www.picard.fr'}
+ const proximite='www.mescoursesdeproximite.com'
+ const sites={'E.Leclerc':'www.e.leclerc',Aldi:'www.aldi.fr',Lidl:'www.lidl.fr',Picard:'www.picard.fr',Netto:'www.netto.fr',Chronodrive:'www.chronodrive.com',Houra:'www.houra.fr',Spar:proximite,Vival:proximite,'Petit Casino':proximite,Naturalia:'www.naturalia.fr','La Vie Claire':'www.lavieclaire.com',Thiriet:'livraison.thiriet.com'}
+ // Cadenas que solo se leen a mano (lector/consola.js)
+ const manuales={'Système U':'www.coursesu.com','Intermarché':'www.intermarche.com',Carrefour:'www.carrefour.fr',Auchan:'www.auchan.fr',Monoprix:'courses.monoprix.fr',Franprix:'www.franprix.fr'}
+ Object.assign(sites,manuales)
  const autorisees=new Set([...Object.keys(sites),'Carrefour','Intermarché','Système U','Monoprix','Auchan','Franprix','Grand Frais','Netto'])
  const j=JSON.parse(ib.indeks)
  for(const n of j.c) assert.ok(autorisees.has(n),n)
@@ -188,7 +192,18 @@ t('grandes enseignes et traçabilité des tarifs officiels',()=>{
    assert.equal(p[9].length,0)
    assert.ok(x.price>0 && x.unit>0)
  }
- assert.equal(j.direct.filter(Boolean).length,KATALOG.productos.filter(p=>p[11]).length)
+ assert.equal(j.direct.filter(Boolean).length,KATALOG.productos.filter(p=>p[11]||p[13]).length)
+ // Fichas compartidas: cada precio oficial lleva su enlace, su origen y el precio por unidad del mismo tamaño.
+ for(const p of KATALOG.productos.filter(p=>p[13])){
+   assert.ok(p[7]||/^casino-\d+$/.test(p[6]))
+   const q=S.rozmiar(p[1]).q
+   for(const o of p[13]){
+     const v=p[5][j.c.indexOf(o.chain)]
+     assert.equal(new URL(v[3]).hostname,sites[o.chain])
+     assert.equal(v[7],o.sku)
+     assert.ok(Math.abs(v[0]/q/v[1]-1)<0.02||Math.abs(v[0]/q-v[1])<=2,o.sku)
+   }
+ }
 })
 if(KATALOG) t('marca en el nombre y cantidad legible por el buscador',()=>{
  for(const p of KATALOG.productos){

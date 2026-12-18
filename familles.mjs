@@ -34,7 +34,7 @@ export function comparerFamilles(produits,enseignes) {
    const p=parCode.get(code)
    if(!p||p[4]!==f.unidad) continue
    for(const [k,v] of Object.entries(p[5])){
-    if(!(v[1]>0))continue
+    if(!(v[1]>0)||v[2]>v[0])continue
     const nom=[p[0],p[1]].filter(Boolean).join(' · ')
     candidats.push([Number(k),nom,v[0],v[1],code,v[4],v[5],v[6],+propre(enseignes[k].n,p[12]?.brand ?? p[1])])
    }

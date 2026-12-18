@@ -120,7 +120,7 @@ function storePages() {
       <p class="lst-row"><button type="button" class="ul-add" data-siec-ulub="${esc(n)}" aria-pressed="false">Mon enseigne préférée</button></p>
       <p class="lede">${count(st.mine.length, 'produit', 'produits')} avec un prix ${loc}${st.shared.length ? `, dont ${count(st.shared.length, 'produit', 'produits')} à comparer avec d’autres enseignes` : '. Aucun n’a encore été trouvé dans une autre enseigne'}. Dernier relevé le ${dateText(st.mine.map(p=>p[5][k][4]).filter(Boolean).sort().at(-1)||K.fecha)}.</p>
       <p class="note">${sourceNote()}</p>
-      ${K.productos.some(p=>p[11]?.chain===n)?`<p><a class="kt-cta" href="${home}produits/sites-officiels/${K.cats.find(c=>c.s==='sites-officiels').subs.find(t=>t.n===n).s}/">Prix du site officiel →</a></p>`:'<p class="note">Source des prix : relevés locaux Open Prices uniquement.</p>'}
+      ${K.productos.some(p=>p[11]?.chain===n)?`<p><a class="kt-cta" href="${home}produits/sites-officiels/${K.cats.find(c=>c.s==='sites-officiels').subs.find(t=>t.n===n).s}/">Prix du site officiel →</a></p>`:`<p class="note">Source des prix : ${st.mine.some(p => p[5][k][3]) ? 'site de l’enseigne et relevés locaux Open Prices' : 'relevés locaux Open Prices uniquement'}.</p>`}
       <details><summary>Magasins observés</summary><ul>${Object.entries(K.magasins||{}).filter(([,m])=>m.n===n).map(([id,m])=>`<li><a href="../../magasins/${id}/">${esc(m.format)} · ${esc(m.ville)}</a> · ${dateText(m.date)} · ${m.total} relevé${m.total>1?'s':''}</li>`).join('')}</ul></details>
       <nav class="section-links" aria-label="Sur cette page"><a href="#rayons">Rayons</a><a href="#promotions">Promotions</a><a href="#moins-cher">Les moins chers ici</a><a href="#questions">Questions</a></nav>
       <h2 id="rayons">Produits ${loc} par rayon</h2>
@@ -149,7 +149,7 @@ const parCode = new Map((KATALOG?.productos||[]).filter(p=>p[7]).map(p=>[p[7],p]
 const detail = (home,nom,code,date,ville,id) => {
   const article = parCode.get(code)
   if (!article) return esc(nom)
-  return `<a href="${home}${RUTA.get(article)}">${esc(nom)}</a><small><a href="${home}magasins/${id}/">${esc(ville)} · ${dateText(date)}</a></small>`
+  return `<a href="${home}${RUTA.get(article)}">${esc(nom)}</a><small>${id == null ? `Site officiel · ${dateText(date)}` : `<a href="${home}magasins/${id}/">${esc(ville)} · ${dateText(date)}</a>`}</small>`
 }
 
 // Precios de un producto, ordenados por precio por unidad; null si no hay datos de al menos dos cadenas.
