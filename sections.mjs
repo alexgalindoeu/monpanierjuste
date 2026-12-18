@@ -85,7 +85,7 @@ function storePages() {
       ['Quelles enseignes comparez-vous ?', chains.length ? `${listaY(chains.map(x => x.n))}. Nous ajouterons d’autres enseignes dès que nous aurons des prix fiables et publics.` : 'Nous ajoutons les enseignes au fur et à mesure que nous disposons de prix fiables et publics.'],
       ['Les prix sont-ils exacts ?', 'Les prix sont indicatifs et peuvent varier selon le magasin et la ville. Nous les mettons à jour chaque semaine ; le prix exact se vérifie toujours en magasin.'],
       ['Pourquoi certaines enseignes ont-elles peu de produits ?', 'Nous affichons uniquement les produits dont le prix est publié sur des pages accessibles à tous. Certaines enseignes ne publient en ligne qu’une partie de leur offre.'],
-      ['Comment reconnaissez-vous le même produit d’une enseigne à l’autre ?', 'Grâce au code-barres (EAN). Sans code-barres, les relevés restent séparés par magasin. Nous comparons ainsi exactement le même produit, et non un produit similaire.']
+      ['Comment reconnaissez-vous le même produit d’une enseigne à l’autre ?', 'Grâce au code-barres (EAN). Sans code-barres, les prix restent séparés par enseigne. Nous comparons ainsi exactement le même produit, et non un produit similaire.']
     ])
     pages.push({ path: 'enseignes/', title: 'Les enseignes que nous comparons', section: 'enseignes', realne: true,
       description: chains.length ? `Prix et promotions dans ${count(chains.length, 'enseigne', 'enseignes')}, dont ${chains.slice(0, 4).map(x => x.n).join(', ')}. Trouvez où c’est le moins cher.` : 'Les enseignes de supermarchés que nous comparons : prix, promotions et produits les moins chers.',
@@ -110,7 +110,7 @@ function storePages() {
       `<tr>${productCell(p, home)}<td class="kt-best">${eur(own)}</td><td>${brandIcon(K.cadenas[rival.j].n, home)}${esc(K.cadenas[rival.j].n)} : ${eur(rival.cena)}</td><td>${eur(save)} (${Math.round(save / rival.cena * 100)}\u00a0%)</td></tr>`).join('')}</tbody></table></div>`
     const q = faq([
       [`Les prix ${loc} sont-ils les mêmes dans tous les magasins ?`, 'Pas toujours. Les prix peuvent varier d’un magasin à l’autre de la même enseigne et d’une ville à l’autre. Le prix exact se vérifie en magasin.'],
-      ['Tenez-vous compte des prix avec carte de fidélité ou coupons ?', 'Non. Nous excluons les promotions identifiées dans Open Prices. Les autres remises peuvent ne pas être renseignées.']
+      ['Tenez-vous compte des prix avec carte de fidélité ou coupons ?', 'Non. Nous retenons le prix d’un seul article, sans carte ni coupon. Certaines remises peuvent ne pas être renseignées.']
     ])
     pages.push({ path: x.path, title: `${n} : prix et promotions`, section: 'enseignes', realne: true, crumbs: crumbsHub,
       description: `${n} : ${listaY([count(st.mine.length, 'produit', 'produits') + ' avec un prix', st.promos.length && count(st.promos.length, 'promotion', 'promotions'), st.cheapest.length && count(st.cheapest.length, 'produit', 'produits') + ' moins chers qu’ailleurs'].filter(Boolean))}.`,
@@ -120,8 +120,8 @@ function storePages() {
       <p class="lst-row"><button type="button" class="ul-add" data-siec-ulub="${esc(n)}" aria-pressed="false">Mon enseigne préférée</button></p>
       <p class="lede">${count(st.mine.length, 'produit', 'produits')} avec un prix ${loc}${st.shared.length ? `, dont ${count(st.shared.length, 'produit', 'produits')} à comparer avec d’autres enseignes` : '. Aucun n’a encore été trouvé dans une autre enseigne'}. Dernier relevé le ${dateText(st.mine.map(p=>p[5][k][4]).filter(Boolean).sort().at(-1)||K.fecha)}.</p>
       <p class="note">${sourceNote()}</p>
-      ${K.productos.some(p=>p[11]?.chain===n)?`<p><a class="kt-cta" href="${home}produits/sites-officiels/${K.cats.find(c=>c.s==='sites-officiels').subs.find(t=>t.n===n).s}/">Prix du site officiel →</a></p>`:`<p class="note">Source des prix : ${st.mine.some(p => p[5][k][3]) ? 'site de l’enseigne et relevés locaux Open Prices' : 'relevés locaux Open Prices uniquement'}.</p>`}
-      <details><summary>Magasins observés</summary><ul>${Object.entries(K.magasins||{}).filter(([,m])=>m.n===n).map(([id,m])=>`<li><a href="../../magasins/${id}/">${esc(m.format)} · ${esc(m.ville)}</a> · ${dateText(m.date)} · ${m.total} relevé${m.total>1?'s':''}</li>`).join('')}</ul></details>
+      ${K.productos.some(p=>p[11]?.chain===n)?`<p><a class="kt-cta" href="${home}produits/sites-officiels/${K.cats.find(c=>c.s==='sites-officiels').subs.find(t=>t.n===n).s}/">Prix du site officiel →</a></p>`: '<p class="note">Source des prix : site de l’enseigne.</p>'}
+      ${Object.values(K.magasins||{}).some(m=>m.n===n)?`<details><summary>Magasins observés</summary><ul>${Object.entries(K.magasins||{}).filter(([,m])=>m.n===n).map(([id,m])=>`<li><a href="../../magasins/${id}/">${esc(m.format)} · ${esc(m.ville)}</a> · ${dateText(m.date)} · ${m.total} relevé${m.total>1?'s':''}</li>`).join('')}</ul></details>`:''}
       <nav class="section-links" aria-label="Sur cette page"><a href="#rayons">Rayons</a><a href="#promotions">Promotions</a><a href="#moins-cher">Les moins chers ici</a><a href="#questions">Questions</a></nav>
       <h2 id="rayons">Produits ${loc} par rayon</h2>
       <div class="kt-subs">${st.perCat.map(({ c, n: m }) => `<a href="${home}produits/${c.s}/"><span>${esc(c.n)}</span><small>${m.toLocaleString('fr-FR')}</small></a>`).join('')}</div>
@@ -145,7 +145,7 @@ function storePages() {
 const SIECI = KATALOG ? KATALOG.cadenas.map(c => c.n) : []
 const REAL = Object.fromEntries((KATALOG?.basicos || []).map(b => [b.slug, b]))
 const catOf = b => b.cat
-const parCode = new Map((KATALOG?.productos||[]).filter(p=>p[7]).map(p=>[p[7],p]))
+const parCode = new Map((KATALOG?.productos||[]).filter(p=>p[7]||p[11]?.ean).map(p=>[p[7]||p[11].ean,p]))
 const detail = (home,nom,code,date,ville,id) => {
   const article = parCode.get(code)
   if (!article) return esc(nom)
@@ -186,9 +186,9 @@ function pricePages() {
     const home = '../'
     const resumen = resumenSieci(conDatos.map(x => x.p))
     pages.push({ path: 'prix/', title: 'Comparaison des prix en supermarché', section: 'prix', realne: true,
-      description: 'Comparez les prix relevés dans plusieurs enseignes pour les mêmes produits, avec la ville et la date.',
+      description: 'Comparez les prix de plusieurs enseignes pour les mêmes produits, avec la date.',
       html: `<h1>Prix des produits du quotidien</h1>${tiraLogos(home)}
-      <p class="lede">Comparez les formats au kilo ou au litre, ou consultez les <a href="#identiques">produits strictement identiques</a>. Les prix proviennent de relevés locaux.</p>
+      <p class="lede">Comparez les formats au kilo ou au litre, ou consultez les <a href="#identiques">produits strictement identiques</a>. Les prix proviennent des sites des enseignes.</p>
       <p><a class="kt-cta" href="${home}prix/marques-distributeur/">Marques de distributeur : comparaison des prix →</a> <a class="kt-cta" href="${home}produits/">Catalogue des produits →</a></p>
       ${BASICS.length ? `<p class="lede">${BASICS.length ? `Pour ${count(conDatos.length, 'produit', 'produits')} sur ${BASICS.length}, nous avons des prix dans au moins deux enseignes${fecha ? `, dernier relevé le ${fecha}` : ''}.` : 'La liste des produits de base arrive bientôt.'} Nous retenons le prix unitaire le plus bas de chaque enseigne dans la sélection.</p>
       <nav class="section-links" aria-label="Rayons">${CATS.map((c, k) => datos.some(x => catOf(x.b) === k) ? `<a href="#${CAT_SLUGS[k]}">${c}</a>` : '').join('')}<a href="#panier">Panier de base</a></nav>
@@ -203,8 +203,8 @@ function pricePages() {
       ${resumen.length ? `<div class="kt-wrap"><table class="kt kt-mw"><thead><tr><th scope="col">Enseigne</th><th scope="col">La moins chère pour</th><th scope="col">Plus chère en moyenne de</th><th scope="col">Produits avec un prix</th></tr></thead><tbody>
       ${resumen.map((s, i) => `<tr><th scope="row"><a href="${home}${storePath(s.n)}">${brandIcon(s.n, home)}${esc(s.n)}</a></th><td${i === 0 ? ' class="kt-best"' : ''}>${s.najtansza}</td><td>${Math.round(s.sredniaPowyzej * 100)}\u00a0%</td><td>${s.con} sur ${conDatos.length}</td></tr>`).join('')}</tbody></table></div>` : '<p>Pas encore assez de prix pour comparer le panier.</p>'}
       ` : ''}
-      ${KATALOG?.source ? `<h2 id="identiques">Même code-barres, magasins différents</h2><p class="note"> Ces observations locales ne garantissent pas le prix en rayon. Du ${dateText(KATALOG.desde)} au ${fecha}.</p>
-      <div class="kt-wrap"><table class="kt"><thead><tr><th>Produit</th><th>Prix le plus bas</th><th>Prix le plus haut</th></tr></thead><tbody>${KATALOG.productos.filter(p=>Object.keys(p[5]).length>1).map(p=>{
+      ${KATALOG?.source ? `<h2 id="identiques">Même produit, enseignes différentes</h2><p class="note">Les 300 produits présents dans le plus d’enseignes. Ces prix ne garantissent pas le prix en rayon.${KATALOG.desde===KATALOG.fecha?'':` Du ${dateText(KATALOG.desde)} au ${fecha}.`}</p>
+      <div class="kt-wrap"><table class="kt"><thead><tr><th>Produit</th><th>Prix le plus bas</th><th>Prix le plus haut</th></tr></thead><tbody>${KATALOG.productos.filter(p=>Object.keys(p[5]).length>1).sort((a,b)=>Object.keys(b[5]).length-Object.keys(a[5]).length).slice(0,300).map(p=>{
         const offres=Object.entries(p[5]).sort((a,b)=>a[1][0]-b[1][0])
         const cell=([k,v])=>`<td>${eur(v[0])}<small>${esc(KATALOG.cadenas[k].n)} · ${esc(v[5])} · ${dateText(v[4])}</small></td>`
         return `<tr><th scope="row"><a href="../${RUTA.get(p)}">${esc(p[0])}</a><small>${esc(p[1])}</small></th>${cell(offres[0])}${cell(offres.at(-1))}</tr>`
@@ -221,7 +221,7 @@ function pricePages() {
     const pytania = p ? faq([
       [`Où le prix ${b.gen} est-il le plus bas ?`, `${lokal(p.filas[0].n).replace(/^c/, 'C')} : ${esc(p.filas[0].nombre)} coûte ${eur(p.filas[0].precio)}, soit ${eur(p.min)} ${p.par}.`],
       ['Quel écart de prix entre les enseignes ?', `${p.par[0].toUpperCase() + p.par.slice(1)}, le moins cher est à ${eur(p.min)} et le plus cher à ${eur(p.max)}. L’écart est de ${Math.round((p.max / p.min - 1) * 100)}\u00a0%.`],
-      ['S’agit-il des prix d’un seul magasin ?', 'Non. Pour chaque enseigne, nous retenons le prix unitaire le plus bas de notre sélection. Chaque ligne précise la ville et la date du relevé.']
+      ['S’agit-il des prix d’un seul magasin ?', 'Non. Pour chaque enseigne, nous retenons le prix unitaire le plus bas de notre sélection. Chaque ligne précise la date du prix.']
     ]) : faq([['Pourquoi ce produit n’est-il pas encore comparé ?', 'Nous comparons un produit lorsque nous trouvons son prix dans au moins deux enseignes. Ce n’est pas encore le cas pour celui-ci. La page sera complétée dès que nous aurons plus de prix.']])
 
     if (!p) {

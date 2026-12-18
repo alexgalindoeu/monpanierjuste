@@ -36,7 +36,7 @@ export function indiceBuscador() {
     k.push(x[2] * 32 + x[3])
     r.push(seg.startsWith(slug + '-') ? seg.slice(slug.length + 1) : '=' + seg)
     // Un entero por cadena: precio en céntimos * 256 + índice de cadena.
-    direct.push(x[11] ? 1 : x[13] ? 2 : 0) // 0 = relevés Open Prices; 1 = web de una enseña; 2 = ficha compartida con precios oficiales
+    direct.push(x[11] ? 1 : x[13] ? 2 : 0) // 1 = web de una enseña; 2 = ficha compartida con precios oficiales
     local.push((x[9]||Object.entries(x[5])).map(([c,v])=>[v[8],v[0]*256+Number(c),v[6]]))
     dep.push(Object.entries(x[5]).some(([,v])=>v[8])?Object.fromEntries(Object.entries(x[5]).filter(([,v])=>v[8]).map(([c,v])=>[c,v[8]])):0)
     p.push(Object.entries(x[5]).map(([c, v]) => v[0] * 256 + Number(c)).sort((a, b) => a - b))
@@ -63,7 +63,7 @@ export function paginaBuscador() {
   const home = '../'
   const pills = cadenas.map((c, i) => `<button type="button" class="szk-pill" data-c="${i}" aria-pressed="false">${catalog.brandFiles[c] ? `<img src="${home}brands/${catalog.brandFiles[c]}" alt="" width="18" height="18">` : ''}${esc(c)}</button>`).join('')
   const html = `<h1>Rechercher un produit</h1>
-  <p class="lede">${total ? `Saisissez un nom ou une marque et comparez les prix dans ${cadenas.length} enseigne${cadenas.length > 1 ? 's' : ''}. La base compte ${total.toLocaleString('fr-FR')} produits issus de vrais relevés de prix.` : 'Saisissez un nom ou une marque et comparez les prix. La base de produits est en cours de préparation.'}</p>
+  <p class="lede">${total ? `Saisissez un nom ou une marque et comparez les prix dans ${cadenas.length} enseigne${cadenas.length > 1 ? 's' : ''}. La base compte ${total.toLocaleString('fr-FR')} produits avec leur prix.` : 'Saisissez un nom ou une marque et comparez les prix. La base de produits est en cours de préparation.'}</p>
   <div class="szk" id="szk" data-indeks="${home}recherche/index.txt?v=${version}" data-fotos="${home}recherche/photos.txt?v=${version}" data-home="${home}">
    <form class="szk-form" id="szk-form" role="search" action="./" method="get">
     <label class="szk-sr" for="szk-q">Nom ou marque du produit</label>

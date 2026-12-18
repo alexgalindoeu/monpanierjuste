@@ -98,7 +98,7 @@ function ecarts() {
     const [k,v] = prix[0], haut = prix.at(-1)[1][0]
     if (v[0] === haut || haut > 1400 || haut > 1.8*v[0]) continue
     const n = D.cadenas[k].n
-    cartes.push(`<li class="pt-oferta-li"><a class="pt-oferta" href="${RUTA.get(p)}"><span class="pt-foto"><img src="${esc(p[8])}" alt="" width="120" height="120" loading="lazy" decoding="async" onerror="this.remove()"></span><span class="pt-nombre">${esc(nombreProducto(p))}</span><span class="pt-siec">${logo(n)}<span>${esc(n)} · ${esc(v[5])}</span></span><span class="pt-cena"><b>${eur(v[0])}</b> à ${eur(haut)}</span></a>${botonLista(p)}</li>`)
+    cartes.push(`<li class="pt-oferta-li"><a class="pt-oferta" href="${RUTA.get(p)}"><span class="pt-foto"><img src="${esc(p[8])}" alt="" width="120" height="120" loading="lazy" decoding="async" onerror="this.remove()"></span><span class="pt-nombre">${esc(nombreProducto(p))}</span><span class="pt-siec">${logo(n)}<span>${esc(n)}</span></span><span class="pt-cena"><b>${eur(v[0])}</b> à ${eur(haut)}</span></a>${botonLista(p)}</li>`)
     if (cartes.length === 8) break
   }
   return cartes.join('')
@@ -160,7 +160,7 @@ export function contenidoPortada() {
  </section>` : ''}
  ${echantillon ? `<section class="pt-bloque" aria-labelledby="pt-h-ecarts">
   <div class="pt-cab"><h2 id="pt-h-ecarts">Un produit, plusieurs prix</h2><a href="prix/">Comparer les prix →</a></div>
-  <p class="pt-lede">Du ${D.desde.split('-').reverse().join('/')} au ${D.fecha.split('-').reverse().join('/')}. Le magasin indiqué correspond au prix le plus bas relevé.</p>
+  <p class="pt-lede">Prix consultés ${D.desde===D.fecha?'le':`du ${D.desde.split('-').reverse().join('/')} au`} ${D.fecha.split('-').reverse().join('/')}. L’enseigne indiquée est la moins chère.</p>
   <ul class="pt-fila pt-ofertas">${echantillon}</ul>
  </section>` : ''}
  ${promo.length ? `<section class="pt-bloque" aria-labelledby="pt-h-promo">
@@ -180,8 +180,8 @@ export function contenidoPortada() {
  <section class="pt-bloque pt-jak" aria-labelledby="pt-h-jak">
   <div class="pt-cab"><h2 id="pt-h-jak">Comment ça marche</h2><a href="comment-ca-marche/">En savoir plus →</a></div>
   <ol class="pt-kroki">
-   ${total ? `<li><b>Nous comparons les relevés locaux</b><span>Nous mettons côte à côte les prix des mêmes produits dans plusieurs enseignes pour que vous voyiez tout de suite où c’est moins cher.</span></li>
-   <li><b>Vérifiez la date et la ville</b><span>Les relevés Open Prices sont ponctuels. Chaque fiche précise le magasin et la date.</span></li>
+   ${total ? `<li><b>Nous comparons les enseignes</b><span>Nous mettons côte à côte les prix des mêmes produits dans plusieurs enseignes pour que vous voyiez tout de suite où c’est moins cher.</span></li>
+   <li><b>Vérifiez la date</b><span>Chaque fiche indique la date du prix et renvoie vers le site de l’enseigne.</span></li>
    <li><b>Gardez en tête les écarts</b><span>Les prix sont indicatifs et peuvent varier selon le magasin et la ville.</span></li>` : `<li><b>Préparez votre liste</b><span>Ajoutez vos articles un par un ou collez une liste complète.</span></li>
    <li><b>Partagez vos courses</b><span>Envoyez une copie par lien, sans créer de compte.</span></li>
    <li><b>En magasin</b><span>Activez le mode courses et cochez vos achats au fil des rayons.</span></li>`}

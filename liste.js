@@ -309,7 +309,7 @@
     ].filter(g => g[1].length)
     const podsumowanie = r.naj
       ? `<p class="lst-lead">Le moins cher : <strong>${esc(d.c[r.naj.c])}</strong>, ${zl(r.naj.suma)} pour la liste complète.</p>`
-      : '<p class="lst-lead">Aucune enseigne ne dispose de relevés pour la liste complète.</p>'
+      : '<p class="lst-lead">Aucune enseigne ne dispose de prix pour la liste complète.</p>'
     const dat = d.fecha ? new Date(d.fecha + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
     let zone = null
     try { zone = JSON.parse(localStorage.getItem('zone-v1')) } catch {}
@@ -319,7 +319,7 @@
       ${magasins.length ? `<div class="kt-wrap"><table class="kt"><thead><tr><th>Magasin</th><th>Articles connus</th><th>Montant</th></tr></thead><tbody>${magasins.map(m=>`<tr><th scope="row"><a href="${home}magasins/${m.id}/">${esc(m.nom)} · ${esc(m.ville)}</a></th><td>${m.n} / ${l.length}</td><td>${zl(m.total)}${m.n<l.length?'<small>partiel</small>':''}</td></tr>`).join('')}</tbody></table></div>` : '<p>Aucun relevé dans cette zone pour ces articles.</p>'}`
     return local + `<h2 class="lst-h2">Comparaison des enseignes</h2>${podsumowanie}` +
       grupy.map(([t, a]) => `<h3 class="lst-h3">${t}</h3><ol class="lst-chains">${a.map(w => karta(w, r.naj)).join('')}</ol>`).join('') +
-      `<p class="note">Estimation sur toute la France, sans filtre de zone, à partir de relevés de magasins et de dates différents. Vérifiez le détail sur chaque fiche.${dat ? ' Dernier relevé du ' + dat + '.' : ''}</p>`
+      `<p class="note">Estimation à partir des prix publiés en ligne par les enseignes, sans filtre de zone. Vérifiez le détail sur chaque fiche.${dat ? ' Dernier relevé du ' + dat + '.' : ''}</p>`
   }
 
   const lp = n => n + ' ' + global.Szukaj.liczba(n, 'produit', 'produits', 'produits')
@@ -552,7 +552,7 @@
       return `<li><a href="${home}${global.Szukaj.sciezka(d,i)}">${esc(x.n)}</a> · ${esc(d.c[e&255])} · ${x.q} × ${zl(e>>8)} = <b>${zl((e>>8)*x.q)}</b></li>`
     }).join('')
     elSklepy.innerHTML = (connus.length < l.length ? '<p class="note">Les articles saisis à la main ne sont pas inclus dans le calcul des prix.</p>' : '') +
-      (web.length?`<h2 class="lst-h2">Sites officiels</h2><ul>${lignes}</ul><p class="note">Prix publiés par les enseignes, séparés des relevés en magasin. Ces articles ne sont pas inclus dans les totaux des magasins.</p>`:'') +
+      (web.length?`<h2 class="lst-h2">Dans une seule enseigne</h2><ul>${lignes}</ul><p class="note">Ces articles ne sont connus que dans une enseigne. Ils ne sont pas inclus dans la comparaison.</p>`:'') +
       (terrain.length ? sklepy(terrain) : '')
   }
 

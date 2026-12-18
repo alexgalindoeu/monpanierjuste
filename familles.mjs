@@ -26,18 +26,20 @@ function propre(chaine,format) {
    !!marques.get(chaine)?.test(marque)
 }
 export function comparerFamilles(produits,enseignes) {
- const parCode=new Map(produits.filter(p=>p[7]).map(p=>[p[7],p]))
+ // Un mismo EAN puede estar en la ficha compartida y en la de una enseña que no se pudo unir.
+ const parCode=new Map()
+ for(const p of produits){const c=p[7]||p[11]?.ean;if(c)parCode.set(c,[...(parCode.get(c)||[]),p])}
  const basicos=[],marki=[]
  for(const f of familles){
   const candidats=[]
   for(const code of f.codes){
-   const p=parCode.get(code)
-   if(!p||p[4]!==f.unidad) continue
+   for(const p of parCode.get(code)||[]){
+   if(p[4]!==f.unidad) continue
    for(const [k,v] of Object.entries(p[5])){
     if(!(v[1]>0)||v[2]>v[0])continue
     const nom=[p[0],p[1]].filter(Boolean).join(' · ')
     candidats.push([Number(k),nom,v[0],v[1],code,v[4],v[5],v[6],+propre(enseignes[k].n,p[12]?.brand ?? p[1])])
-   }
+   }}
   }
   candidats.sort((a,b)=>a[3]-b[3]||a[2]-b[2]||a[0]-b[0])
   const cadenas={},propres={}

@@ -141,14 +141,13 @@ t('los productos al peso no se cruzan entre tiendas',()=>{
 
 
 t('comparaciones por familia con trazabilidad hasta el precio de tienda',()=>{
- const articles=new Map(KATALOG.productos.map(p=>[p[7],p]))
+ const articles=new Map();for(const p of KATALOG.productos){const c=p[7]||p[11]?.ean;if(c)articles.set(c,[...(articles.get(c)||[]),p])}
  for(const familles of [KATALOG.basicos,KATALOG.marki]){
   for(const famille of familles){
    assert.ok(Object.keys(famille.cadenas).length>=2)
    for(const [k,[pu,,prix,propre,code,date,ville,magasin]] of Object.entries(famille.cadenas)){
-    const produit=articles.get(code)
-    assert.equal(produit[4],famille.unidad)
-    const v=produit[5][k]
+    const v=articles.get(code).filter(p=>p[4]===famille.unidad).map(p=>p[5][k]).find(v=>v&&v[0]===prix&&v[1]===pu)
+    assert.ok(v)
     assert.deepEqual([prix,pu,date,ville,magasin],[v[0],v[1],v[4],v[5],v[6]])
     if(familles===KATALOG.marki)assert.equal(propre,1)
    }

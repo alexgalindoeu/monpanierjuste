@@ -51,7 +51,7 @@ export function faqItems() {
     ['Quels magasins comparez-vous ?',
      `${quiComparons()} D’autres enseignes suivront dès que nous aurons des prix fiables et accessibles à tous.`],
     ['D’où viennent les prix ?',
-     'Les prix des sites officiels sont identifiés et reliés aux fiches des enseignes. Les autres prix proviennent d’Open Prices (Open Food Facts), hors promotions signalées. La date des données est indiquée sur les pages.'],
+     'Des sites des enseignes, consultés à la date indiquée sur chaque fiche. Un lien renvoie vers la page d’origine.'],
     ['À quelle fréquence mettez-vous les prix à jour ?',
      'Les relevés sont ponctuels, sans fréquence garantie. Le prix en magasin a pu changer depuis notre dernier relevé : considérez nos prix comme indicatifs et vérifiez le prix en rayon ou sur le site de l’enseigne.'],
     ['Le comparateur est-il gratuit ?',
@@ -94,7 +94,7 @@ export function siteFooter(home, { categories = [], categoryPaths = [] } = {}) {
   ${col('On achète quoi ?', [[LEGAL_PAGES.method, 'Comment ça marche'], [LEGAL_PAGES.faq, 'Questions fréquentes'], [LEGAL_PAGES.about, 'À propos, contact et mentions légales']])}
   ${col('Informations légales', [[LEGAL_PAGES.privacy, 'Politique de confidentialité'], [LEGAL_PAGES.terms, 'Conditions générales d’utilisation'], [LEGAL_PAGES.cookies, 'Cookies et stockage du navigateur']])}
   </div><div class="wrap site-bottom">
-  <p>Prix en ligne : <a href="${home}produits/sites-officiels/">sites officiels</a> · Relevés locaux : <a href="https://prices.openfoodfacts.org/">Open Prices</a> et <a href="https://world.openfoodfacts.org/">Open Food Facts</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · <a href="https://github.com/alexgalindoeu/monpanierjuste/blob/main/katalog/katalog.json">Base adaptée sous la même licence</a> · Photos : contributeurs Open Food Facts (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). Localisation : © <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a></p>
+  <p>Prix en ligne : <a href="${home}produits/sites-officiels/">sites officiels</a> · Photos : contributeurs <a href="https://world.openfoodfacts.org/">Open Food Facts</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). Localisation : © <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a></p>
   <p>© 2026 On achète quoi ? · Les prix sont indicatifs et peuvent varier selon le magasin et la ville.${W.email ? ' · Contact : ' + mail() : ''}</p>
   <p>Les noms et logos des enseignes ainsi que les photos des produits appartiennent à leurs propriétaires et servent uniquement à identifier les magasins et à illustrer les produits. On achète quoi ? n’est lié à aucune de ces enseignes.</p>
   </div></footer>`
@@ -111,11 +111,11 @@ export function legalPages() {
   return [
     [LEGAL_PAGES.method, 'Comment ça marche : d’où viennent les prix', 'D’où viennent nos prix, comment nous calculons le prix au kilo ou au litre, comment nous classons les résultats et ce que nos données ne couvrent pas.',
       '<h1>Comment fonctionne On achète quoi ?</h1>' + updated +
-      section('D’où viennent les prix', p(`Les prix des sites officiels sont identifiés et reliés aux fiches des enseignes. Les autres prix proviennent d’Open Prices (Open Food Facts), hors promotions signalées. ${quiComparons()} La date du dernier relevé est indiquée à côté des prix.`,
-        'Pour chaque code-barres et magasin, nous conservons la dernière observation disponible dans les 30 jours précédant l’import. Les magasins et dates peuvent différer au sein du même panier. Les prix ne sont pas nationaux.')) +
+      section('D’où viennent les prix', p(`Les prix proviennent des sites des enseignes. Chaque fiche renvoie vers la page d’origine. ${quiComparons()} La date du dernier relevé est indiquée à côté des prix.`,
+        'Un prix est retiré au bout de 30 jours, ou dès la fin d’une offre. Pour Spar, Vival et Petit Casino, il vient de quelques magasins de référence. Les prix peuvent être différents dans votre magasin.')) +
       section('Prix au kilo, au litre et à la pièce', p('Nous divisons le prix du paquet par son contenu indiqué sur l’étiquette. Exemple : 1,5 l d’eau à 0,60 € revient à 0,40 € le litre. Pour les produits vendus à la pièce, comme les œufs, nous calculons le prix d’une pièce.')) +
       section('Comment nous reconnaissons le même produit d’une enseigne à l’autre', p('Par le code-barres EAN-8 ou EAN-13, après contrôle de la clé. Nous comparons ainsi exactement le même produit, et non un produit similaire.',
-        'Les prix au kilo ou au litre facilitent la lecture des différents formats. Une fiche produit compare le même code-barres entre enseignes. Les tableaux par famille comparent aussi plusieurs marques ou formats, en retenant le prix unitaire le plus bas relevé pour chaque enseigne. Les produits sans code-barres vendus au kilo ou à la pièce sont enregistrés séparément pour chaque magasin.')) +
+        'Les prix au kilo ou au litre facilitent la lecture des différents formats. Une fiche produit compare le même code-barres entre enseignes. Les tableaux par famille comparent aussi plusieurs marques ou formats, en retenant le prix unitaire le plus bas relevé pour chaque enseigne.')) +
       section('Classement des résultats', p('Personne ne paie pour une place dans les résultats ni pour la mise en avant d’une enseigne ou d’une marque. Le site ne contient ni publicité ni liens d’affiliation. Le classement dépend uniquement de ces critères :') +
         ul(['<b>le prix :</b> dans les tableaux, les enseignes sont classées de la moins chère à la plus chère et, quand les formats diffèrent, selon le prix au kilo, au litre ou à la pièce ;',
           '<b>la disponibilité dans l’enseigne :</b> une enseigne n’apparaît dans la comparaison que si nous connaissons le prix du produit ;',
@@ -129,7 +129,7 @@ export function legalPages() {
         'La disponibilité des produits peut changer et le prix a pu évoluer depuis le dernier relevé.',
         'Vérifiez toujours le prix en rayon, en caisse ou sur le site de l’enseigne.'])) +
       section('Licences et droits des tiers', ul(['Emplacement des magasins par zone : © contributeurs <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, licence ODbL.',
-        'Les photos des produits sont affichées depuis les serveurs des magasins. Elles appartiennent à leurs propriétaires et sont données à titre indicatif.',
+        'Photos des produits : contributeurs <a href="https://world.openfoodfacts.org/">Open Food Facts</a>, licence <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.',
         'Les noms et logos des enseignes appartiennent à leurs propriétaires. On achète quoi ? n’est lié à aucune d’entre elles.',
         'Polices Archivo, Public Sans et IBM Plex Mono : SIL Open Font License.']))],
 
@@ -187,7 +187,7 @@ export function legalPages() {
         'de choisir la zone (département) où vous faites vos courses.']) +
         p('L’utilisation du Site ne nécessite pas de compte.')) +
       section('Article 3. Conditions techniques', p('Le Site nécessite un appareil connecté à Internet et un navigateur à jour avec JavaScript et le stockage local activés. La liste de courses et le moteur de recherche ne fonctionnent pas sans JavaScript.')) +
-      section('Article 4. Caractère indicatif des prix', p('Les prix proviennent des sites des enseignes ou de relevés locaux Open Prices et peuvent être obsolètes ou différer des prix d’un magasin ou d’une ville donnés. Ils ne constituent pas une offre de vente. Le Site ne vend aucun produit et n’intervient pas dans la vente. Les informations sur les promotions proviennent des enseignes.',
+      section('Article 4. Caractère indicatif des prix', p('Les prix proviennent des sites des enseignes et peuvent être obsolètes ou différer des prix d’un magasin ou d’une ville donnés. Ils ne constituent pas une offre de vente. Le Site ne vend aucun produit et n’intervient pas dans la vente. Les informations sur les promotions proviennent des enseignes.',
         'Personne ne paie pour une position dans les résultats. Le classement dépend du prix, du prix à l’unité, de la disponibilité du produit dans l’enseigne et de la zone choisie, comme indiqué sur la page <a href="../' + LEGAL_PAGES.method + '#classement">Comment ça marche</a>.')) +
       section('Article 5. Règles d’utilisation', p('Il est interdit de transmettre au Site des contenus illicites, de tenter d’accéder à des parties du Site ou du serveur non destinées aux utilisateurs ou de perturber son fonctionnement, notamment par l’extraction massive et automatisée de données.')) +
       section('Article 6. Responsabilité', p('L’éditeur veille à la fiabilité des données mais ne garantit pas que les prix soient toujours à jour et complets. Il n’est pas responsable des décisions d’achat prises sur la base de la comparaison ni des interruptions causées par des tiers, comme les hébergeurs. Ces dispositions n’excluent pas la responsabilité que la loi interdit d’exclure et ne limitent pas les droits du consommateur.')) +
