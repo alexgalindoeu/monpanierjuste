@@ -1,6 +1,7 @@
 """Lee exclusivamente las páginas públicas guardadas. No navega ni consulta APIs."""
 from pathlib import Path
 import html,json,re,sys
+from decimal import Decimal, ROUND_HALF_UP
 from datetime import datetime,timezone
 root=Path(sys.argv[1])
 date=sys.argv[2]
@@ -13,8 +14,18 @@ def add(chain,sku,name,price,pack,url,origin,unit=0,measure='',until='',note='')
  name=norm(name)
  if not name or not 0<float(price)<200 or not url.startswith('https://www.') or '<' in name or '>' in name:return
  if name.isupper():name=name.capitalize()
+ # Comparar el total del lote con la tarifa anunciada antes de redondear.
+ size=re.search(r'(?:(\d+)\s*[x\u00d7]\s*)?(\d+(?:[.,]\d+)?)\s*(ml|cl|l|kg|g)$',norm(pack),re.I)
+ if not size:return
+ suffix=size[3].lower()
+ if measure!=('kg' if suffix in ('g','kg') else 'l'):return
+ quantity=Decimal(size[2].replace(',','.'))*int(size[1] or 1)/{'ml':1000,'cl':100,'g':1000}.get(suffix,1)
+ cents=Decimal(str(price))*100
+ if quantity<=0 or cents!=int(cents):return
+ rate=cents/quantity
+ if abs(rate-Decimal(str(unit))*100)>1:return
  key=chain.lower()+'-'+str(sku)
- offers[key]=dict(chain=chain,sku=key,name=name,price=round(float(price)*100),pack=norm(pack),url=url,origin=origin,date=date,unit=round(float(unit)*100),measure=measure,until=until,note=note)
+ offers[key]=dict(chain=chain,sku=key,name=name,price=round(float(price)*100),pack=norm(pack),url=url,origin=origin,date=date,unit=int(rate.to_integral_value(rounding=ROUND_HALF_UP)),measure=measure,until=until,note=note)
 def field(s,tag):
  m=re.search('data-testid="'+tag+'">(.+?)</',s,re.S)
  return norm(re.sub(r'<[^>]+>','',m[1])) if m else ''
@@ -28,11 +39,11 @@ def aldi(s,url,name,sku,href):
  add('Aldi',sku,name,price.replace(',','.'),pack.lower(),href,url,m[2].replace(',','.'),m[1].lower())
 url='https://www.aldi.fr/fiches-produits/lait-demi-ecreme-1870.html'
 aldi(page('aldi'),url,'Lait demi-écrémé Milsani','1870',url)
-url='https://www.aldi.fr/produits/produits-laitiers/creme-beurre.html'
-for t in page('aldic').split('data-testid="product-tile-content"')[1:]:
- m=re.search('href="(https://www.aldi.fr/fiches-produits/[^"]+?-(\\d+)\\.html)"',t)
- if not m:continue
- aldi(t,url,field(t,'product-name')+' '+field(t,'brand-name'),m[2],m[1])
+for file,url in [('aldic','https://www.aldi.fr/produits/produits-laitiers/creme-beurre.html'),('aldilait','https://www.aldi.fr/produits/produits-laitiers/lait-oeufs.html')]:
+ for t in page(file).split('data-testid="product-tile-content"')[1:]:
+  m=re.search('href="(https://www.aldi.fr/fiches-produits/[^"]+?-(\\d+)\\.html)"',t)
+  if not m:continue
+  aldi(t,url,field(t,'product-name')+' '+field(t,'brand-name'),m[2],m[1])
 url='https://www.picard.fr/rayons/pizzas-et-tartes/pizzas'
 for t in page('picard').split('data-gtm="')[1:]:
  try:d=json.loads(html.unescape(t.split('"')[0]))

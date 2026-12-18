@@ -177,6 +177,8 @@ t('grandes enseignes et traçabilité des tarifs officiels',()=>{
    assert.equal(new URL(x.origin).hostname,sites[x.chain])
    assert.equal(v[0],x.price)
    assert.equal(v[1],x.unit)
+   const milli=Math.round(S.rozmiar(p[1]).q*1000)
+   assert.equal(v[1],Math.round(v[0]*1000/milli),x.sku)
    assert.equal(v[3],x.url)
    assert.equal(p[9].length,0)
    assert.ok(x.price>0 && x.unit>0)
