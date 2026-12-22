@@ -33,8 +33,13 @@ jobs:
         with:
           node-version: 24
       - name: Pruebas
+        # test-pages.mjs compila las ~42 600 páginas en memoria: con el heap por defecto puede quedarse corto.
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: node test-poradniki.mjs && node test-buscador.mjs && node test-historial.mjs && node test-marques.mjs && node test-pages.mjs
       - name: Generar páginas
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: node build.mjs && touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
