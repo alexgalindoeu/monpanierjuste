@@ -5,7 +5,7 @@ import catalog from './data.js'
 import { lokal } from './sections-data.mjs'
 import { cargar as cargarHistorial, historialFicha } from './historial.mjs'
 import { FAMILLES, compararMarques, resumenMarques, tipoProducto } from './marques.mjs'
-import { series as seriesHistorial } from './historial.mjs'
+import { series as seriesHistorial, indicePanier, reduflation, grafico, mesCorto, MIN_PARES } from './historial.mjs'
 const { brandIcon } = catalog
 
 // Solo se enlaza la tienda online de la propia cadena; nunca plataformas de reparto (el origen de los precios no se muestra).
@@ -280,6 +280,39 @@ function strony() {
       <p class="pill-links"><a href="${home}produits/${c.s}/${s.s}/">Tout le rayon ${esc(s.n)} →</a><a href="${home}produits/${c.s}/">${esc(c.n)} →</a></p>` })
   }
 
+  // Índice mensual del panier y réduflation, a partir del historial (historial.mjs). Con menos de dos meses: noindex.
+  {
+    const home = '../../'
+    const etiquetas = HIST.meses.map(mesCorto)
+    const mesLargo = ym => new Date(ym + '-15T12:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+    const total = indicePanier(HIST)
+    const porCadena = HIST.cadenas.map(n => ({ n, ...indicePanier(HIST, { cadena: n }) })).filter(x => x.valores.filter(v => v != null).length >= 2)
+      .sort((a, b) => b.pares.reduce((s, v) => s + v, 0) - a.pares.reduce((s, v) => s + v, 0)).slice(0, 3)
+    const puntos = v => v.map((x, i) => [i, x]).filter(([, x]) => x != null)
+    const listo = puntos(total.valores).length >= 2
+    const ult = listo ? puntos(total.valores).at(-1) : null
+    const metodo = `<h2>Méthode</h2><p>Chaque mois, nous gardons le dernier relevé de prix de chaque produit. L’indice compare chaque mois au précédent : pour les produits vendus les deux mois dans la même enseigne et dans le même format, nous calculons la moyenne géométrique des variations de prix, puis nous enchaînons les mois (base 100 en ${HIST.meses.length ? mesLargo(HIST.meses[0]) : 'premier mois'}). Un mois n’est publié qu’avec au moins ${MIN_PARES} produits comparables. Les variations de plus du double ou de moins de la moitié sont écartées, car il s’agit presque toujours d’erreurs de relevé.</p>`
+    out.push({ path: 'prix/indice-panier/', title: 'Indice mensuel des prix du panier', section: 'prix', realne: true, crumbs: [['Prix', 'prix/']], noindex: !listo,
+      description: listo ? `Indice des prix du panier en supermarché : ${String(ult[1]).replace('.', ',')} en ${mesLargo(HIST.meses[ult[0]])} (base 100 en ${mesLargo(HIST.meses[0])}).` : 'Indice mensuel des prix du panier en supermarché, calculé à partir de nos relevés : bientôt disponible.',
+      html: `<h1>Indice mensuel des prix du panier</h1>
+      ${listo ? `<p class="lede">En ${mesLargo(HIST.meses[ult[0]])}, l’indice est à <b>${String(ult[1]).replace('.', ',')}</b> (base 100 en ${mesLargo(HIST.meses[0])}) : ${ult[1] >= 100 ? `les prix ont augmenté de ${String(Math.round((ult[1] - 100) * 10) / 10).replace('.', ',')}\u00a0%` : `les prix ont baissé de ${String(Math.round((100 - ult[1]) * 10) / 10).replace('.', ',')}\u00a0%`} sur la période, à produits identiques.</p>
+      ${grafico([{ nombre: 'Toutes enseignes', puntos: puntos(total.valores) }, ...porCadena.map(x => ({ nombre: x.n, puntos: puntos(x.valores) }))], etiquetas, { titulo: 'Indice des prix du panier par mois (base 100)', fmt: v => v.toLocaleString('fr-FR'), base: 100, id: 'idx' })}
+      <p class="note">Nombre de produits comparés : ${total.pares.slice(1).map((n, i) => `${etiquetas[i + 1]} : ${n.toLocaleString('fr-FR')}`).join(' · ')}.</p>`
+      : `<p class="lede">L’indice sera publié dès que nous aurons au moins deux mois de relevés comparables. Premier mois enregistré : ${HIST.meses.length ? mesLargo(HIST.meses[0]) : 'aucun pour l’instant'}.</p>`}
+      ${metodo}${zrodla()}` })
+
+    const casos = reduflation(HIST)
+    const porId = new Map(D.productos.map(p => [p[6], p]))
+    const conFicha = casos.filter(c => porId.has(c.id)).slice(0, 200)
+    const fmtQ = (q, u) => u === 'piece' ? `${q.toLocaleString('fr-FR')} pièce${q > 1 ? 's' : ''}` : u === 'l' ? (q >= 1000 ? `${(q / 1000).toLocaleString('fr-FR')} l` : `${q} ml`) : (q >= 1000 ? `${(q / 1000).toLocaleString('fr-FR')} kg` : `${q} g`)
+    out.push({ path: 'prix/reduflation/', title: 'Réduflation : les produits qui rétrécissent', section: 'prix', realne: true, crumbs: [['Prix', 'prix/']], noindex: HIST.meses.length < 2 || !conFicha.length,
+      description: conFicha.length ? `Réduflation (shrinkflation) : ${liczba(conFicha.length, 'produit dont le format a diminué', 'produits dont le format a diminué')} sans baisse de prix équivalente.` : 'Réduflation (shrinkflation) : les produits dont la quantité diminue sans baisse de prix équivalente, repérés grâce à nos relevés mensuels.',
+      html: `<h1>Réduflation : les produits qui rétrécissent</h1>
+      <p class="lede">La réduflation (ou <i lang="en">shrinkflation</i>) consiste à réduire la quantité d’un produit sans baisser son prix d’autant. Le prix au kilo ou au litre augmente sans que cela se voie sur l’étiquette.</p>
+      ${conFicha.length ? `<div class="kt-wrap"><table class="kt"><thead><tr><th scope="col">Produit</th><th scope="col">Mois</th><th scope="col">Format</th><th scope="col">Prix</th><th scope="col">Hausse cachée</th></tr></thead><tbody>${conFicha.map(c => { const p = porId.get(c.id); return `<tr><th scope="row"><a href="${home}${RUTA.get(p)}">${esc(p[0])}</a></th><td>${etiquetas[c.mesAntes]} → ${etiquetas[c.mes]}</td><td>${fmtQ(c.q0, p[4])} → <b>${fmtQ(c.q1, p[4])}</b></td><td>${eur(c.p0)} → ${eur(c.p1)}</td><td><b>+${String(c.alza).replace('.', ',')}\u00a0%</b> ${PAR[p[4]] || ''}</td></tr>` }).join('')}</tbody></table></div>`
+      : `<p>${HIST.meses.length < 2 ? `Nous enregistrons les formats et les prix chaque mois depuis ${HIST.meses.length ? mesLargo(HIST.meses[0]) : 'peu'} : la liste apparaîtra ici dès que nous pourrons comparer deux mois.` : 'Aucun cas détecté dans nos relevés pour le moment.'}</p>`}
+      <h2>Méthode</h2><p>Pour chaque produit, nous comparons le format (déduit du prix et du prix à l’unité affichés par l’enseigne) d’un mois sur l’autre. Un produit apparaît ici quand son format diminue d’au moins 3\u00a0% et que son prix le plus bas entre enseignes ne baisse pas d’autant. La « hausse cachée » est l’augmentation du prix au kilo, au litre ou à la pièce. Vérifiez sur l’emballage : un changement de recette ou de gamme peut aussi expliquer un nouveau format.</p>${zrodla()}` })
+  }
   // Marques de distributeur: por tipo de producto, la referencia propia más barata (por unidad) de cada grupo (marques.mjs).
   {
     const home = '../../'

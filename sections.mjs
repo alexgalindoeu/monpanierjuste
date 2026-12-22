@@ -189,7 +189,7 @@ function pricePages() {
       description: 'Comparez les prix de plusieurs enseignes pour les mêmes produits, avec la date.',
       html: `<h1>Prix des produits du quotidien</h1>${tiraLogos(home)}
       <p class="lede">Comparez les formats au kilo ou au litre, ou consultez les <a href="#identiques">produits strictement identiques</a>. Les prix proviennent des sites des enseignes.</p>
-      <p><a class="kt-cta" href="${home}prix/marques-distributeur/">Marques de distributeur : comparaison des prix →</a> <a class="kt-cta" href="${home}produits/">Catalogue des produits →</a></p>
+      <p><a class="kt-cta" href="${home}prix/marques-distributeur/">Marques de distributeur : comparaison des prix →</a> <a class="kt-cta" href="${home}prix/indice-panier/">Indice mensuel du panier →</a> <a class="kt-cta" href="${home}prix/reduflation/">Réduflation →</a> <a class="kt-cta" href="${home}produits/">Catalogue des produits →</a></p>
       ${BASICS.length ? `<p class="lede">${BASICS.length ? `Pour ${count(conDatos.length, 'produit', 'produits')} sur ${BASICS.length}, nous avons des prix dans au moins deux enseignes${fecha ? `, dernier relevé le ${fecha}` : ''}.` : 'La liste des produits de base arrive bientôt.'} Nous retenons le prix unitaire le plus bas de chaque enseigne dans la sélection.</p>
       <nav class="section-links" aria-label="Rayons">${CATS.map((c, k) => datos.some(x => catOf(x.b) === k) ? `<a href="#${CAT_SLUGS[k]}">${c}</a>` : '').join('')}<a href="#panier">Panier de base</a></nav>
       ${CATS.map((c, k) => {

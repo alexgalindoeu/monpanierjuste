@@ -1,6 +1,6 @@
 // Pruebas del historial de precios (historial.mjs) con un catálogo de mentira: node test-historial.mjs
 import assert from 'node:assert/strict'
-import { vacio, foto, series, grafico, historialFicha, cantidad } from './historial.mjs'
+import { vacio, foto, series, grafico, historialFicha, cantidad, indicePanier, reduflation } from './historial.mjs'
 let n = 0; const t = (titulo, fn) => { fn(); n++; console.log('ok', titulo) }
 
 // Producto: [nombre, formato, cat, sub, unidad, {cadena: [precio, precio por unidad, …]}, id, …]
@@ -35,6 +35,25 @@ t('series y gráfico solo con al menos dos meses', () => {
   assert.match(html, /polyline/)
   assert.match(html, /1,05\u00a0€/) // tabla accesible con los mismos datos
   assert.equal(grafico([{ nombre: 'x', puntos: [[0, 1]] }], ['a']), '')
+})
+
+t('índice encadenado del panier (mismo envase, misma enseigne)', () => {
+  let h = foto(vacio(), cat('2026-12-01', [prod('a', { 0: [100, 1000] }), prod('b', { 0: [200, 1000] }), prod('c', { 1: [50, 500] })]))
+  h = foto(h, cat('2027-01-01', [prod('a', { 0: [110, 1100] }), prod('b', { 0: [220, 1100] }), prod('c', { 1: [500, 5000] })]))
+  const i = indicePanier(h, { min: 2 })
+  assert.deepEqual(i.valores, [100, 110]) // c (×10) se descarta como error
+  assert.equal(i.pares[1], 2)
+  assert.deepEqual(indicePanier(h).valores, [100, null]) // con pocos productos no se publica
+  assert.deepEqual(indicePanier(h, { cadena: 'B', min: 1 }).valores, [100, null])
+})
+
+t('réduflation: el envase encoge y el precio por unidad sube', () => {
+  let h = foto(vacio(), cat('2026-12-01', [prod('a', { 0: [200, 400] }), prod('b', { 0: [100, 1000] })])) // a: 500 g
+  h = foto(h, cat('2027-01-01', [prod('a', { 0: [200, 444.44] }), prod('b', { 0: [90, 1000] })])) // a: 450 g al mismo precio
+  const r = reduflation(h)
+  assert.equal(r.length, 1)
+  assert.equal(r[0].id, 'a'); assert.equal(r[0].q0, 500); assert.equal(r[0].q1, 450)
+  assert.equal(r[0].alza, 11.1)
 })
 
 console.log(n, 'pruebas')

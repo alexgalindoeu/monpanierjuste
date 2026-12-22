@@ -101,6 +101,54 @@ export function historialFicha(H, id) {
   return `<h2>Évolution du prix</h2><p>Prix relevé chaque mois (dernier relevé du mois) dans chaque enseigne.</p>${grafico(s.map(x => ({ nombre: x.cadena, puntos: x.puntos })), etiquetas, { titulo: 'Évolution du prix par mois et par enseigne' })}`
 }
 
+// ───────── Índice mensual del panier ─────────
+// Índice encadenado (base 100 el primer mes): entre cada mes y el último mes con índice, media geométrica de
+// precio nuevo ÷ precio anterior de los productos con precio en los dos meses, en la misma enseigne y con el mismo envase.
+// Las variaciones de más del doble o de menos de la mitad se descartan (casi siempre son errores de lectura).
+export const MIN_PARES = 30
+export function indicePanier(H, { cadena = null, min = MIN_PARES } = {}) {
+  const k = cadena == null ? null : String(H.cadenas.indexOf(cadena))
+  const valores = H.meses.map(() => null), pares = H.meses.map(() => 0)
+  if (!H.meses.length) return { valores, pares }
+  valores[0] = 100
+  let ult = 0
+  for (let m = 1; m < H.meses.length; m++) {
+    let suma = 0, n = 0
+    for (const x of Object.values(H.p)) {
+      if (x.q[m] == null || x.q[m] !== x.q[ult]) continue
+      for (const [c, a] of Object.entries(x.c)) {
+        if (k != null && c !== k) continue
+        const r = a[m] / a[ult]
+        if (!(r > 0.5 && r < 2)) continue
+        suma += Math.log(r); n++
+      }
+    }
+    pares[m] = n
+    if (n >= min) { valores[m] = Math.round(valores[ult] * Math.exp(suma / n) * 10) / 10; ult = m }
+  }
+  return { valores, pares }
+}
+
+// ───────── Réduflation («shrinkflation») ─────────
+// Productos cuyo envase ha encogido al menos un 3 % de un mes con dato al siguiente sin bajar de precio en proporción:
+// alza = subida oculta del precio por unidad (precio más bajo entre enseignes).
+export function reduflation(H, { umbral = 0.03 } = {}) {
+  const out = []
+  for (const [id, x] of Object.entries(H.p)) {
+    const meses = x.q.map((q, m) => [m, q]).filter(([, q]) => q != null)
+    for (let i = 1; i < meses.length; i++) {
+      const [m0, q0] = meses[i - 1], [m1, q1] = meses[i]
+      if (!(q1 < q0 * (1 - umbral))) continue
+      const precio = m => Math.min(...Object.values(x.c).map(a => a[m]).filter(v => v != null))
+      const p0 = precio(m0), p1 = precio(m1)
+      if (!isFinite(p0) || !isFinite(p1)) continue
+      const alza = (p1 / q1) / (p0 / q0) - 1
+      if (alza > 0.005) out.push({ id, mes: m1, mesAntes: m0, q0, q1, p0, p1, alza: Math.round(alza * 1000) / 10 })
+    }
+  }
+  return out.sort((a, b) => b.mes - a.mes || b.alza - a.alza)
+}
+
 // Uso desde la línea de órdenes: añade la foto del catálogo actual.
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const D = JSON.parse(readFileSync(new URL('./katalog/katalog.json', import.meta.url), 'utf8'))
