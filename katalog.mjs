@@ -4,7 +4,8 @@ import { readFileSync, existsSync } from 'node:fs'
 import catalog from './data.js'
 import { lokal } from './sections-data.mjs'
 import { cargar as cargarHistorial, historialFicha } from './historial.mjs'
-import { FAMILLES, compararMarques, resumenMarques } from './marques.mjs'
+import { FAMILLES, compararMarques, resumenMarques, tipoProducto } from './marques.mjs'
+import { series as seriesHistorial } from './historial.mjs'
 const { brandIcon } = catalog
 
 // Solo se enlaza la tienda online de la propia cadena; nunca plataformas de reparto (el origen de los precios no se muestra).
@@ -25,7 +26,11 @@ const ALERGENY = { gl: 'Céréales contenant du gluten', sk: 'Crustacés', ja: '
   or: 'Fruits à coque', se: 'Céleri', go: 'Moutarde', sz: 'Sésame', si: 'Anhydride sulfureux et sulfites', lu: 'Lupin', mi: 'Mollusques' }
 // Filas de la tabla nutricional: [etiqueta, unidad, sangrado]
 const WARTOSCI = [['Énergie', 'kcal', 0], ['Matières grasses', 'g', 0], ['dont acides gras saturés', 'g', 1], ['Glucides', 'g', 0], ['dont sucres', 'g', 1], ['Fibres alimentaires', 'g', 0], ['Protéines', 'g', 0], ['Sel', 'g', 0]]
-const NUTRI_KOLOR = { a: '#038141', b: '#85bb2f', c: '#fecb02', d: '#ee8100', e: '#e63e11' }
+// Colores del Nutri-Score con texto legible (contraste AA): blanco sobre A y E, verde oscuro sobre B, C y D.
+const NUTRI_KOLOR = { a: '#038141', b: '#85bb2f', c: '#fecb02', d: '#ee8100', e: '#c2330c' }
+const NUTRI_TEXTO = { a: '#fff', b: '#103e35', c: '#103e35', d: '#103e35', e: '#fff' }
+// Grupos NOVA (grado de transformación).
+const NOVA = { 1: 'aliments peu ou pas transformés', 2: 'ingrédients culinaires transformés', 3: 'aliments transformés', 4: 'produits ultra-transformés' }
 
 // Sección «Composition et valeurs nutritionnelles»; cadena vacía si no hay datos para ese EAN.
 function sklad(ean, unidad) {
@@ -36,12 +41,13 @@ function sklad(ean, unidad) {
   const al = (o.a || []).map(c => ALERGENY[c]).filter(Boolean), tr = (o.t || []).map(c => ALERGENY[c]).filter(Boolean)
   const wiersze = o.n ? WARTOSCI.map(([e, u, s], i) => o.n[i] == null ? '' : `<tr${s ? ' class="kt-sub"' : ''}><th scope="row">${e}</th><td>${num(o.n[i], u)}</td></tr>`).join('') : ''
   return `<section class="kt-sklad"><h2>Composition et valeurs nutritionnelles</h2>
-      ${o.g ? `<p class="kt-nutri">Nutri-Score <span class="kt-ns" style="background:${NUTRI_KOLOR[o.g]}" title="Nutri-Score ${o.g.toUpperCase()}">${o.g.toUpperCase()}</span></p>` : ''}
+      ${o.g ? `<p class="kt-nutri">Nutri-Score <span class="kt-ns" style="background:${NUTRI_KOLOR[o.g]};color:${NUTRI_TEXTO[o.g]}" title="Nutri-Score ${o.g.toUpperCase()}">${o.g.toUpperCase()}</span></p>` : ''}
+      ${o.v ? `<p class="kt-nutri">Groupe NOVA <span class="kt-nova" title="NOVA ${o.v}">${o.v}</span> <small class="kt-nova-t">${NOVA[o.v]}</small></p>` : ''}
       ${o.i ? `<h3>Ingrédients</h3><p class="kt-ing">${esc(o.i).replace(/_([^_]+)_/g, '<b>$1</b>')}</p>` : ''}
       ${al.length ? `<p class="kt-alerg"><strong>Allergènes :</strong> ${al.map(a => `<span>${esc(a)}</span>`).join('')}</p>` : ''}
       ${tr.length ? `<p class="kt-alerg kt-slady"><strong>Peut contenir :</strong> ${tr.map(a => `<span>${esc(a)}</span>`).join('')}</p>` : ''}
       ${wiersze ? `<h3>Valeurs nutritionnelles pour ${por}</h3><table class="kt-nut"><tbody>${wiersze}</tbody></table>` : ''}
-      <p class="note kt-off"><strong>Vérifiez la composition sur l’emballage.</strong> Les données proviennent de la base <a href="https://fr.openfoodfacts.org/produit/${esc(ean)}" target="_blank" rel="noopener">Open Food Facts</a> (alimentée par les utilisateurs et les fabricants) et peuvent être incomplètes ou obsolètes. Licence de la base : <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>, contenu : <a href="https://opendatacommons.org/licenses/dbcl/1-0/" target="_blank" rel="noopener">DbCL</a>.</p></section>`
+      <p class="note kt-off">Source : Open Food Facts, ODbL. <strong>Vérifiez la composition sur l’emballage.</strong> Les données proviennent de la base <a href="https://fr.openfoodfacts.org/produit/${esc(ean)}" target="_blank" rel="noopener">Open Food Facts</a> (alimentée par les utilisateurs et les fabricants) et peuvent être incomplètes ou obsolètes. Licence de la base : <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>, contenu : <a href="https://opendatacommons.org/licenses/dbcl/1-0/" target="_blank" rel="noopener">DbCL</a>.</p></section>`
 }
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -242,7 +248,15 @@ function strony() {
       offers: { '@type': 'AggregateOffer', priceCurrency: 'EUR', lowPrice: (min.cena / 100).toFixed(2), highPrice: (max.cena / 100).toFixed(2), offerCount: sieci.length } }
     if (D.source) delete ld.offers // Un relevé de prix passé n’est pas une offre de vente.
     const id = RUTA.get(p).split('/').at(-2)
-    out.push({ path: RUTA.get(p), title: tytul, section: 'produits', realne: true, sinMarca: true,
+    // Rango de precios y de precio por unidad entre enseignes.
+    const conJedn = sieci.filter(x => x.jedn > 0).sort((a, b) => a.jedn - b.jedn)
+    const rango = sieci.length > 1 ? `<p class="kt-rango"><span>Fourchette de prix : <b>${eur(min.cena)}</b> – <b>${eur(max.cena)}</b> dans ${sieci.length} enseignes</span>${conJedn.length > 1 && p[4] ? `<span>Prix ${par} : ${eur(conJedn[0].jedn)} – ${eur(conJedn.at(-1).jedn)}</span>` : conJedn.length && p[4] ? `<span>Prix ${par} : dès ${eur(conJedn[0].jedn)}</span>` : ''}</p>` : conJedn.length && p[4] ? `<p class="kt-rango"><span>Prix ${par} : <b>${eur(conJedn[0].jedn)}</b></span></p>` : ''
+    // Equivalentes: la marca de distribuidor más barata de cada grupo para el mismo tipo de producto (marques.mjs).
+    const tipo = MDD.length ? tipoProducto(p[0]) : null, fila = tipo && MDD.find(t => t.slug === tipo.slug)
+    const equivalentes = fila && fila.unidad === p[4] ? Object.values(fila.fam).filter(x => x.p !== p).sort((a, b) => a.jedn - b.jedn) : []
+    // Ficha rica = composición de Open Food Facts, precio en varias enseignes o historial. Las demás: noindex y fuera del sitemap.
+    const rica = !!(p[7] && OFF[p[7]]) || sieci.length > 1 || seriesHistorial(HIST, p[6]).length > 0
+    out.push({ path: RUTA.get(p), title: tytul, section: 'produits', realne: true, sinMarca: true, noindex: !rica,
       crumbs: [['Catalogue', 'produits/'], [c.n, `produits/${c.s}/`], [s.n, `produits/${c.s}/${s.s}/`]],
       description: `${nombre} : ${sieci.length > 1 ? `de ${eur(min.cena)} (${min.n}) à ${eur(max.cena)} (${max.n})` : `${eur(min.cena)} ${lokal(min.n)}`}. Comparaison des prix en supermarché.`,
       head: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>${skrypty(home)}`,
@@ -250,6 +264,7 @@ function strony() {
       <p class="lede">${p[1] ? `${esc(p[1])} · ` : ''}${esc(s.n)}${p[7]||p[11]?.ean ? ` · <span class="kt-ean">EAN ${esc(p[7]||p[11].ean)}</span>` : ''}</p>
       ${p[11]?`<p class="note">Prix publié sur le <a href="${esc(p[11].origin)}" rel="noopener">site officiel de ${esc(p[11].chain)}</a>, consulté le ${data(p[11].date)}. ${esc(p[11].note)}${p[11].until?' · Date de fin annoncée : '+data(p[11].until):''}</p>`:p[7]||p[13]?'':'<p class="note">Relevé par catégorie, sans code-barres. La variété, le calibre ou l’origine peuvent différer. Une unité dans votre liste correspond au poids ou au nombre indiqué ci-dessus.</p>'}
       <p class="kt-verdict">${sieci.length > 1 ? `Le moins cher ${lokal(min.n).replace(/^(\S+) (.*)$/, '$1 <b>$2</b>')} : <b>${eur(min.cena)}</b>${max.cena > min.cena ? `, soit ${eur(max.cena - min.cena)} (${Math.round((max.cena - min.cena) / max.cena * 100)}\u00a0%) de moins que ${esc(lokal(max.n))}` : ''}.` : `Prix ${lokal(min.n).replace(/^(\S+) (.*)$/, '$1 <b>$2</b>')} : <b>${eur(min.cena)}</b>. Pour l’instant, nous ne connaissons le prix que dans cette enseigne.`}</p>
+      ${rango}
       <p class="lst-row"><button type="button" class="lst-add" data-dodaj data-id="${esc(id)}" data-n="${esc(nombre)}" aria-pressed="false" aria-label="Ajouter à la liste : ${esc(nombre)}">Ajouter à la liste</button> <button type="button" class="ul-add" data-ulub data-id="${esc(id)}" data-n="${esc(nombre)}" data-h="${esc(RUTA.get(p))}" aria-pressed="false" aria-label="Favoris : ${esc(nombre)}">Favoris</button> <a class="lst-link" href="${home}liste/">Voir la liste</a></p></div></div>
       <h2>Prix dans les enseignes</h2>
       <table class="rank kt-sheet"><thead><tr><th>#</th><th>Enseigne</th><th>Prix</th><th>Prix ${par || 'unitaire'}</th><th>Écart</th><th></th></tr></thead><tbody>
@@ -259,6 +274,7 @@ function strony() {
       ${p[9]?.length > sieci.length ? `<details class="kt-releves"><summary>Voir les ${p[9].length} magasins observés</summary><ul>${p[9].map(([k,v])=>`<li><a href="${home}magasins/${v[6]}/">${esc(D.cadenas[k].n)} · ${esc(v[5])}</a> · ${data(v[4])} · <strong>${eur(v[0])}</strong></li>`).join('')}</ul></details>` : ''}
       <p class="note">${p[11]?'Le tarif peut dépendre du point de vente.':'Prix des sites des enseignes, consultés à la date indiquée.'} Les prix sont indicatifs et peuvent varier selon le magasin et la ville. ${p[7] ? 'Le même produit est reconnu d’une enseigne à l’autre grâce à son code-barres.' : p[13]?'Le même produit est reconnu grâce à la référence commune de ces enseignes.':p[11]?'Référence du site de l’enseigne, sans rapprochement automatique par nom.':'Cette référence est propre à ce magasin.'}</p>
       ${taniej.length ? `<h2>Moins cher : produits similaires</h2><p>Produits similaires de la même catégorie, moins chers ${par}.</p><ul class="kt-taniej">${taniej.map(x => `<li><a href="${home}${RUTA.get(x.p)}">${esc(x.p[0])}${x.p[1] && !x.p[0].includes(x.p[1]) ? ` <small>${esc(x.p[1])}</small>` : ''}</a><span class="kt-t-siec">${brandIcon(D.cadenas[x.j.k].n, home)}${esc(D.cadenas[x.j.k].n)}</span><span class="kt-t-cena"><b>${eur(x.j.jedn)}/${u}</b><em>${x.pct}\u00a0% moins cher ${par}</em></span></li>`).join('')}</ul>` : ''}
+      ${equivalentes.length ? `<h2>Équivalents en marque de distributeur</h2><p>${esc(fila.nombre)} : la référence la moins chère ${par} de chaque marque d’enseigne. <a href="${home}prix/marques-distributeur/#${fila.slug}">Voir la comparaison complète</a>.</p>${tarjetas(equivalentes.map(x => x.p), home)}` : ''}
       ${sklad(p[7], p[4])}
       ${podobne.length ? `<h2>Produits similaires</h2>${tarjetas(podobne, home)}` : ''}
       <p class="pill-links"><a href="${home}produits/${c.s}/${s.s}/">Tout le rayon ${esc(s.n)} →</a><a href="${home}produits/${c.s}/">${esc(c.n)} →</a></p>` })

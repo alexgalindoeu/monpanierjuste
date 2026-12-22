@@ -1,5 +1,5 @@
 import './build.mjs'
-import {pages} from './pages.mjs'
+import {pages,NOINDEX} from './pages.mjs'
 import {SECTION_COUNT} from './sections.mjs'
 import {PORADNIKI_COUNT} from './poradniki-sitio.mjs'
 import {GAZETKI_COUNT} from './gazetki.mjs'
@@ -17,7 +17,7 @@ for(const [c,repo] of [[1,'onachetequoi']]){
  for(const route of ['',...paths.keys()]){
   const html=await readFile(base+route+'index.html','utf8')
   // Antes del lanzamiento todo es noindex; después, solo recherche/ y liste/ (ver seo.mjs).
-  if(!LANZADO||esNoindexSiempre(route))assert.match(html,/name="robots" content="noindex/)
+  if(!LANZADO||esNoindexSiempre(route)||NOINDEX.has(route))assert.match(html,/name="robots" content="noindex/)
   else assert.doesNotMatch(html,/name="robots"/)
   assert.match(html,/<link rel="canonical" href="https:\/\/onachetequoi\.fr\//)
   assert.ok(html.includes('lang="fr"'))
@@ -33,6 +33,10 @@ for(const [c,repo] of [[1,'onachetequoi']]){
    await access(base+target.slice(6)+(target.endsWith('/')?'index.html':''))
   }
  }
+ // Las páginas con noindex propio no están en ningún sitemap.
+ const sitemaps=(await Promise.all((await readdir(base+'sitemaps')).map(f=>readFile(base+'sitemaps/'+f,'utf8')))).join('')
+ const enSitemap=new Set([...sitemaps.matchAll(/<loc>https:\/\/onachetequoi\.fr\/([^<]*)<\/loc>/g)].map(m=>m[1]))
+ for(const p of NOINDEX)assert.ok(!enSitemap.has(p),'noindex en el sitemap: '+p)
  assert.ok(!(await readdir(base,{recursive:true})).some(p=>/\.json$|\.listas|observations/.test(p)))
  console.log(repo,titles.size)
 }

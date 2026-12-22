@@ -1517,3 +1517,7 @@ main .kt-wiecej[hidden]{display:none}
  .cc,.lst-toast{bottom:calc(57px + env(safe-area-inset-bottom,0px) + 8px)}
  .kt-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kt-card{padding:10px}.kt-card-p b{font-size:17px}
 }
+/* ───────── Ficha: rango de precios y NOVA ───────── */
+.kt-rango{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0;font:400 15px var(--f-texte)}.kt-rango b{font:600 15px var(--f-mono)}
+.kt-nova{display:inline-block;min-width:28px;text-align:center;margin-left:6px;padding:3px 8px;border-radius:4px;background:var(--green);color:var(--white);font:800 16px var(--f-titre)}
+.kt-nova-t{font:400 14px var(--f-texte);letter-spacing:0;text-transform:none;color:#3e574f}

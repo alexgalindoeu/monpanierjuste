@@ -34,10 +34,13 @@ function frame(depth,title,content,extra={}){
   <main class="wrap">${extra.portada?'':`<div class="crumb"><a href="${home}">Accueil</a> / ${extra.crumbs?extra.crumbs.map(([l,h])=>'<a href="'+home+h+'">'+l+'</a> / ').join('')+title:title}</div>`}
   ${content}</main>${footer(home)}${barraInferior(home,extra.section,extra.path)}<script defer src="${home}barre.js"></script></body></html>`
 }
+// Rutas con noindex propio (fichas pobres, páginas en preparación): build.mjs las deja fuera del sitemap.
+export const NOINDEX=new Set()
 export function pages(){
+ NOINDEX.clear()
  const out=new Map(),put=out.set.bind(out)
  out.set=(path,html)=>{if(out.has(path))throw Error('Ruta duplicada: '+path);return put(path,html)}
- const add=pg=>out.set(pg.path,frame(pg.path.split('/').length-1,pg.title,pg.html,pg))
+ const add=pg=>{if(pg.noindex)NOINDEX.add(pg.path);return out.set(pg.path,frame(pg.path.split('/').length-1,pg.title,pg.html,pg))}
  for(const [path,title,description,html,ld] of legalPages())out.set(path,frame(1,title,'<div class="prose">'+html+'</div>',{path,description,section:path==='comment-ca-marche/'?'methode':undefined,head:ld?`<script type="application/ld+json">${JSON.stringify(ld).replaceAll('<','\\u003c')}</script>`:''}))
  for(const pg of sectionPages())add(pg)
  for(const pg of magasinsPages())add(pg)

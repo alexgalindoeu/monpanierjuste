@@ -1,4 +1,4 @@
-import {pages,paginaPortada,pagina404} from './pages.mjs'
+import {pages,paginaPortada,pagina404,NOINDEX} from './pages.mjs'
 import {legalPages} from './site.mjs'
 import {KATALOG} from './katalog.mjs'
 import {robotsTxt,manifest,llmsTxt,sitemapUrls,sitemapNoticias,sitemapIndex,fechaActualizacion,esNoindexSiempre,MAX_URLS_SITEMAP} from './seo.mjs'
@@ -47,7 +47,7 @@ for(const [country,repo] of [[1,'onachetequoi']]){
  const fechaLegal=new Map(legalPages().map(([path,,,html])=>[path,fechaActualizacion(html)||fecha]))
  const esFicha=path=>/^produits\/[^/]+\/[^/]+\/[^/]+\/$/.test(path) // produits/<cat>/<sub>/<slug>/
  const esPoradniki=path=>path.startsWith('guides/')
- const indexables=['',...todas.keys()].filter(p=>!esNoindexSiempre(p))
+ const indexables=['',...todas.keys()].filter(p=>!esNoindexSiempre(p)&&!NOINDEX.has(p)) // fichas pobres y páginas en preparación: fuera del sitemap
  const sekcje=indexables.filter(p=>!esFicha(p)&&!esPoradniki(p)).map(p=>[p,fechaLegal.get(p)||fecha]) // guides/ tiene su propio sitemap (lastmod por artículo)
  const fichas=indexables.filter(esFicha).map(p=>[p,fecha])
  await rm(folder+'/sitemaps',{recursive:true,force:true})
@@ -74,7 +74,7 @@ for(const [country,repo] of [[1,'onachetequoi']]){
  await writeFile(folder+'/404.html',version(pagina404()))
  // Clave de IndexNow (opcional): un <32 hex>.txt en la raíz del proyecto cuyo contenido es su propio nombre.
  for(const f of await readdir('.'))if(/^[0-9a-f]{32}\.txt$/.test(f)&&(await readFile(f,'utf8')).trim()===f.slice(0,32))await copyFile(f,folder+'/'+f)
- console.log('Sitemaps:',ficherosSitemap.length,'ficheros;',sekcje.length,'secciones;',fichas.length,'fichas')
+ console.log('Sitemaps:',ficherosSitemap.length,'ficheros;',sekcje.length,'secciones;',fichas.length,'fichas;',NOINDEX.size,'páginas con noindex propio')
  for(const a of poradniki.avisos)console.warn('AVISO guides:',a)
  console.log('Guides:',poradniki.publicados.length,'publicados;',poradniki.borradores.length,'borradores;',poradniki.programados.length,'programados (no se publican)')
  for(const file of ['accueil.js','barre.js','katalog.js','recherche.js','liste.js','logo.svg','favicon.svg','style.css'])await copyFile(file,folder+'/'+file)

@@ -118,3 +118,15 @@ export function resumenMarques(tabla) {
   for (const n of grupos) r[n].ecart = r[n].tipos ? Math.round(r[n].sobre / r[n].tipos * 100) : 0
   return { grupos, r }
 }
+
+// Tipo de un producto cualquiera (también de marca nacional): se prueba quitando de una a tres palabras iniciales (la marca).
+export function tipoProducto(nombre) {
+  const w = norm(nombre).split(' ')
+  if (BIO.test(w.join(' '))) return null
+  for (let i = 0; i <= Math.min(3, w.length - 1); i++) {
+    const x = w.slice(i).join(' ')
+    const t = TYPES.find(t => t.si.test(x) && !t.no.test(x))
+    if (t) return t
+  }
+  return null
+}
