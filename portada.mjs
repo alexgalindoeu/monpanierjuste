@@ -138,12 +138,12 @@ export function contenidoPortada() {
   const marc = marcas()
   const filasBasicos = basicos()
   const html = `<section class="pt-hero" aria-labelledby="pt-h1">
-  <h1 id="pt-h1">${nSieci ? `Comparez les prix dans ${nSieci}${NBSP}enseigne${nSieci > 1 ? 's' : ''}` : 'Comparez les prix des supermarchés'}</h1>
+  <h1 id="pt-h1">Voyez où votre panier coûte le moins cher</h1>
   <form class="szk-form pt-szukaj" role="search" data-indeks="recherche/index.txt?v=${indiceBuscador().version}" action="recherche/" method="get">
    <label class="szk-sr" for="pt-q">Nom ou marque du produit</label>
    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
    <input id="pt-q" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ex. lait, café en grains, beurre">
-   <button type="submit" class="szk-go">Rechercher</button>
+   <button type="submit" class="szk-go">Comparer les prix</button>
   </form>
   <p class="pt-chips"><span>Populaires :</span>${CHIPS.map(([q, ico]) => `<a href="recherche/?q=${encodeURIComponent(q)}"><img src="iconos/${ico}.svg" width="22" height="22" alt="">${esc(q)}</a>`).join('')}</p>
   ${total ? `<p class="pt-ufamy">${totalTxt}${NBSP}produits · ${D.productos.filter(p=>Object.keys(p[5]).length>1).length} dans plusieurs enseignes · <a href="produits/sites-officiels/">${D.productos.filter(p=>p[11]).length} prix sur les sites officiels →</a></p>` : '<p class="pt-ufamy">Catalogue en préparation · <a href="liste/">Créer ma liste de courses →</a></p>'}

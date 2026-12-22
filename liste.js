@@ -534,7 +534,7 @@
     tools.hidden = !l.length
     if (!l.length) {
       kor.classList.remove('lst-zakupy'); paste.hidden = false
-      elItems.innerHTML = `<div class="lst-empty"><p><strong>Votre liste est vide.</strong></p><p>Saisissez un article ou collez votre liste, puis cochez vos achats en magasin.</p><a class="lst-cta" href="${home}recherche/">Rechercher des produits →</a></div>`
+      elItems.innerHTML = `<div class="lst-empty"><p><strong>Votre liste est vide. Ajoutez un premier produit, on calcule le reste.</strong></p><p>Saisissez un article ou collez votre liste, puis cochez vos achats en magasin.</p><a class="lst-cta" href="${home}recherche/">Rechercher des produits →</a></div>`
       elSklepy.innerHTML = ''
       return
     }
