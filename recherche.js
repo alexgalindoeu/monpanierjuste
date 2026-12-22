@@ -333,6 +333,7 @@
     status.textContent = aktualne.length
       ? 'Résultats : ' + aktualne.length.toLocaleString('fr-FR') + ' ' + liczba(aktualne.length, 'produit', 'produits', 'produits') + ' pour « ' + q + ' »' + (aktualne.length > 1 ? ', par pertinence.' : '.')
       : !d.n.length ? 'Le catalogue est en préparation. Aucun produit disponible pour le moment.' : 'Aucun résultat pour « ' + q + ' ». ' + (filtryAktywne() ? 'Modifiez les filtres.' : 'Essayez un mot plus court ou le nom de la marque.')
+    status.classList.toggle('etq-sin', !aktualne.length)
     lista.innerHTML = ''
     pokaz(KROK)
     wczytajFoto()

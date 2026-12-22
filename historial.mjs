@@ -66,6 +66,17 @@ export const mesCorto = ym => `${MES[+ym.slice(5, 7) - 1]} ${ym.slice(2, 4)}`
 const COLORES = ['#103e35', '#b43e23', '#5b4a00', '#3d4f8a']
 const TRAZOS = ['', '6 4', '2 3', '10 3 2 3']
 
+// Etiqueta (rebranding): el precio más bajo del gráfico va en una etiqueta amarilla colgada del punto.
+function etiquetaMin(lineas, X, Y, fmt, xMax) {
+  let m = null
+  for (const l of lineas) for (const [x, v] of l.puntos) if (!m || v < m.v) m = { x, v }
+  if (!m) return ''
+  const t = fmt(Math.round(m.v)), w = t.length * 7 + 18, px = X(m.x), py = Y(m.v), izq = px + 8 + w > xMax
+  const d = izq ? `M${px - 6} ${py}l-7 -9h-${w}v18h${w}z` : `M${px + 6} ${py}l7 -9h${w}v18h-${w}z`
+  const hx = izq ? px - 15 : px + 15, tx = izq ? px - 21 - (w - 18) : px + 21
+  return `<g class="hist-min"><path d="${d}" fill="#ffca3b"/><circle cx="${hx}" cy="${py}" r="2" fill="#faf8ef"/><text x="${tx}" y="${py + 4}" fill="#103e35" style="font:500 12px Plex,'IBM Plex Mono',monospace">${esc(t)}</text></g>`
+}
+
 // Gráfico SVG de líneas (precio por mes y enseigne) + tabla con los mismos datos. Cadena vacía si no hay historial.
 // lineas: [{ nombre, puntos: [[x, valor], …] }]; etiquetas: texto de cada x; fmt: formato de los valores.
 export function grafico(lineas, etiquetas, { titulo, fmt = eur, base = null, id = "hist" } = {}) {
@@ -85,7 +96,8 @@ export function grafico(lineas, etiquetas, { titulo, fmt = eur, base = null, id 
     ${marcas.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="hist-grid"/><text x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${esc(fmt(Math.round(v)))}</text>`).join('')}
     ${base != null ? `<line x1="${L}" x2="${W - R}" y1="${Y(base).toFixed(1)}" y2="${Y(base).toFixed(1)}" class="hist-base"/>` : ''}
     ${ejeX.map(x => `<text x="${X(x).toFixed(1)}" y="${H - 10}" text-anchor="middle">${esc(etiquetas[x] ?? '')}</text>`).join('')}
-    ${lineas.map((l, i) => `<polyline fill="none" stroke="${COLORES[i]}" stroke-width="2.5"${TRAZOS[i] ? ` stroke-dasharray="${TRAZOS[i]}"` : ''} points="${l.puntos.map(([x, v]) => `${X(x).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/>${l.puntos.map(([x, v]) => `<circle cx="${X(x).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.5" fill="${COLORES[i]}"/>`).join('')}`).join('')}
+    ${lineas.map((l, i) => `<polyline fill="none" stroke="${COLORES[i]}" stroke-width="2.5"${TRAZOS[i] ? ` stroke-dasharray="${TRAZOS[i]}"` : ''} points="${l.puntos.map(([x, v]) => `${X(x).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/>${l.puntos.map(([x, v]) => `<circle cx="${X(x).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.5" fill="#faf8ef" stroke="${COLORES[i]}" stroke-width="2"/>`).join('')}`).join('')}
+    ${etiquetaMin(lineas, X, Y, fmt, W - R)}
   </svg>`
   const leyenda = `<ul class="hist-ley">${lineas.map((l, i) => `<li><svg width="28" height="10" aria-hidden="true"><line x1="0" x2="28" y1="5" y2="5" stroke="${COLORES[i]}" stroke-width="3"${TRAZOS[i] ? ` stroke-dasharray="${TRAZOS[i]}"` : ''}/></svg>${esc(l.nombre)}</li>`).join('')}</ul>`
   const cols = [...new Set(xs)].sort((a, b) => a - b)

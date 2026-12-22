@@ -36,8 +36,9 @@ const ICONOS = {
     a: `<path d="M3.5 4h17L22 9H2z"/>`,
     t: `<path d="M3.5 4h17L22 9H2zM4 9v11h16V9M10 20v-6h4v6M2.5 20h19"/>` },
   ceny: { fr: "Prix", es: "Precios",
-    a: `<path d="M12 3H4a1 1 0 0 0-1 1v8l9 9 9-9z"/>`,
-    t: `<path d="M12 3H4a1 1 0 0 0-1 1v8l9 9 9-9z"/><circle cx="7.5" cy="7.5" r="1.5"/>` },
+    // la etiqueta del logotipo (Etiqueta): pentágono girado con el agujero del cordel
+    a: `<path transform="rotate(-14 12 13)" d="M7 9.5 12 4.5l5 5V21H7z"/>`,
+    t: `<g transform="rotate(-14 12 13)"><path d="M7 9.5 12 4.5l5 5V21H7z"/><circle cx="12" cy="9.6" r="1.4"/></g>` },
   "jak-to-dziala": { fr: "Comment ça marche", es: "Cómo funciona",
     a: `<path d="M3 20h5v-5h5v-5h5V5h3v15z"/>`,
     t: `<path d="M3 20h5v-5h5v-5h5V5h3M21 5v15H3"/>` },

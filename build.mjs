@@ -23,7 +23,7 @@ for(const [country,repo] of [[1,'onachetequoi']]){
  await mkdir(folder+'/brands',{recursive:true})
  for(const file of Object.values(catalog.brandFiles))await copyFile('brands/'+file,folder+'/brands/'+file)
  // Versión del CSS y de los scripts en cada publicación: el navegador no reutiliza la copia vieja de caché.
- const v=createHash('sha1').update((await Promise.all(['style.css','recherche.js','liste.js','accueil.js','barre.js','katalog.js'].map(f=>readFile(f,'utf8')))).join('')).digest('hex').slice(0,8)
+ const v=createHash('sha1').update((await Promise.all(['style.css','etiqueta.css','etiqueta.js','recherche.js','liste.js','accueil.js','barre.js','katalog.js'].map(f=>readFile(f,'utf8')))).join('')).digest('hex').slice(0,8)
  const version=html=>html.replace(/((?:href|src)="[^"]*?\.(?:css|js))"/g,'$1?v='+v+'"')
  // Índice del buscador (extensión .txt: dist no admite .json). Las fotos van aparte y se piden después.
  const ib=indiceBuscador()
@@ -77,5 +77,5 @@ for(const [country,repo] of [[1,'onachetequoi']]){
  console.log('Sitemaps:',ficherosSitemap.length,'ficheros;',sekcje.length,'secciones;',fichas.length,'fichas;',NOINDEX.size,'páginas con noindex propio')
  for(const a of poradniki.avisos)console.warn('AVISO guides:',a)
  console.log('Guides:',poradniki.publicados.length,'publicados;',poradniki.borradores.length,'borradores;',poradniki.programados.length,'programados (no se publican)')
- for(const file of ['accueil.js','barre.js','katalog.js','recherche.js','liste.js','logo.svg','favicon.svg','style.css'])await copyFile(file,folder+'/'+file)
+ for(const file of ['accueil.js','barre.js','katalog.js','recherche.js','liste.js','logo.svg','favicon.svg','style.css','etiqueta.css','etiqueta.js'])await copyFile(file,folder+'/'+file)
 }

@@ -1,0 +1,83 @@
+/* Etiqueta: zonas 1–6 del rebranding (ver rebranding-supermercados/APLICAR-ETIQUETA.md).
+ * Se carga después de style.css y solo pisa lo necesario. Los colores salen de las variables --color-*;
+ * mientras style.css no las tenga, se definen aquí con los valores de p1-etiqueta/tokens.css.
+ * Regla del amarillo: amarillo = mejor precio y marca. Ofertas = --color-deal. Foco = --color-focus. */
+/* Fuentes: muchas reglas de style.css piden 'Public Sans' e 'IBM Plex Mono', pero las @font-face se llaman Public y Plex,
+ * así que esas reglas caían en Arial y en la monoespaciada del sistema. Estos alias las conectan con los mismos archivos. */
+@font-face{font-family:"Public Sans";src:url(fonts/publicsans.ttf);font-weight:100 900;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/ibmplexmono.ttf);font-weight:500;font-display:swap}
+:root{
+  --color-paper:#faf8ef;--color-surface:#ffffff;--color-ink:#103e35;--color-ink-soft:#4a6159;
+  --color-brand:#103e35;--color-on-brand:#faf8ef;--color-accent:#ffca3b;--color-on-accent:#103e35;
+  --color-accent-soft:#ffe59c;--color-deal:#a8361c;--color-line:#d9ddd2;--color-border:#6f857d;--color-focus:#a8361c;
+  --etq-mono:Plex,"IBM Plex Mono",ui-monospace,monospace;
+}
+
+/* ——— Componente ——— */
+.etq{--etq-hole:var(--color-surface);position:relative;display:inline-flex;align-items:center;padding:.18em .6em .18em 1.35em;background:var(--color-accent);color:var(--color-on-accent);font-family:var(--etq-mono);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;clip-path:polygon(.85em 0,100% 0,100% 100%,.85em 100%,0 50%);transform:rotate(-3deg);transform-origin:.4em 50%}
+.etq::before{content:"";position:absolute;left:.5em;top:calc(50% - .2em);width:.4em;height:.4em;border-radius:50%;background:var(--etq-hole)}
+.etq--plana{transform:none}
+.etq.se-mueve{animation:etq-balanceo .6s ease-out}
+@keyframes etq-balanceo{0%{transform:rotate(-3deg)}25%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}75%{transform:rotate(3deg)}100%{transform:rotate(-3deg)}}
+/* glifo de etiqueta pequeño, para celdas y listas donde no cabe la etiqueta entera */
+.kt td.kt-best::before,.kt-stack td.kt-best::before,.pl-best::before,.lst-flag::before{content:"";display:inline-block;width:.62em;height:.9em;margin-right:.35em;vertical-align:-.05em;background:var(--color-accent);clip-path:polygon(50% 0,100% 32%,100% 100%,0 100%,0 32%);transform:rotate(-14deg);box-shadow:none}
+
+/* ——— 1. Contador de la cesta ——— */
+html body>header #bag b,#bag b{display:inline-block;border-left:0;background:var(--color-accent);color:var(--color-on-accent);border-radius:0;padding:3px 7px 3px 13px;font:500 13px/1.25 var(--etq-mono);clip-path:polygon(7px 0,100% 0,100% 100%,7px 100%,0 50%);transform-origin:4px 50%}
+html body>header #bag b.se-mueve,#bag b.se-mueve{animation:etq-mini .6s ease-out}
+@keyframes etq-mini{0%,100%{transform:none}25%{transform:rotate(12deg)}55%{transform:rotate(-9deg)}80%{transform:rotate(3deg)}}
+
+/* ——— 2. Regla del amarillo ——— */
+/* ofertas y promociones: teja, no amarillo */
+.kt-promo,.tag.promo,.pt-pct,.wk-pill{background:var(--color-surface)!important;color:var(--color-deal)!important;box-shadow:inset 0 0 0 1.5px var(--color-deal)}
+.kt-gaz td:last-child{background:var(--color-surface)!important;color:var(--color-deal)!important;box-shadow:inset 0 0 0 1.5px var(--color-deal)}
+/* avisos y alérgenos: neutros */
+.kt-alerg span{background:var(--color-surface);color:var(--color-ink);box-shadow:inset 0 0 0 1px var(--color-border)}
+.pd-robocza,.pd-aviso-robocza{background:var(--color-line);color:var(--color-ink)}
+/* bordes decorativos: verde */
+.pt-marki a,.pt-marki a:hover{border-left-color:var(--color-brand)}
+.pt-kroki li{border-top-color:var(--color-brand)}
+.cn-st-roz,.next-sunday,.pd-body blockquote,.lst-item-brak{border-left-color:var(--color-brand)}
+.sundays li.next b{background:var(--color-line)}
+.tira a:hover,.pt-strefa a{text-decoration-color:var(--color-brand)}
+html body.portada .pt-strefa a::before{background:var(--color-brand)}
+.szk-sug li[aria-selected=true] a,.szk-sug li a:hover,.szk-ost li button:hover,.szk-ost li button:focus-visible{box-shadow:inset 3px 0 var(--color-brand)}
+.lst-sw[aria-checked="true"]{background:var(--color-brand)}
+.shop-side nav>a[aria-current] span{color:var(--color-on-brand);text-decoration:underline;text-underline-offset:3px}
+/* migas: raya plana en vez del degradado a rayas */
+#intro,.sheet .crumb{background:none;border-top:3px solid var(--color-brand)}
+/* botones: el principal es verde; sobre fondo verde, marfil */
+.szk-go,.kt-cta{background:var(--color-brand);color:var(--color-on-brand)}
+.szk-go:hover,.kt-cta:hover{background:#256451;color:var(--color-on-brand)}
+.lst-toast-b,.lst-bar-go{background:var(--color-paper);color:var(--color-ink)}
+.af-card:hover .af-cta,.gz-btns .gz-btn-main:hover{background:var(--color-brand);color:var(--color-on-brand)}
+/* el foco nunca en amarillo (1,5:1 sobre marfil) */
+:focus-visible{outline-color:var(--color-focus)!important}
+.szk-form:focus-within{outline-color:var(--color-focus)}
+/* resaltado de búsqueda: plano, sin degradado */
+mark,#title mark{background:var(--color-accent-soft);color:inherit;padding:0 .1em}
+/* mejor precio: siempre amarillo */
+.lowest,.best span,.cost strong,.sheet .minimum{background:var(--color-accent);color:var(--color-on-accent)}
+.lst-flag{background:var(--color-accent);border-radius:0;clip-path:polygon(7px 0,100% 0,100% 100%,7px 100%,0 50%);padding-left:12px}
+.lst-flag::before{display:none}
+
+/* ——— 3. Ficha de producto y tablas ——— */
+.kt td.kt-best,.kt-stack td.kt-best{background:var(--color-accent-soft);color:var(--color-on-accent)}
+.kt-wrap .kt:has(td[data-s]) td.kt-best{box-shadow:inset 0 0 0 1px var(--color-brand)}
+.kt-verdict .etq{font-size:1.15em;margin:0 .15em}
+.etq-ahorro{color:var(--color-deal);font-weight:700}
+.kt-sheet tr.kt-win td{background:var(--color-accent-soft)}
+.kt-sheet tr.kt-win td:nth-child(3) b{display:inline-block;background:var(--color-accent);padding:1px 7px 1px 14px;clip-path:polygon(8px 0,100% 0,100% 100%,8px 100%,0 50%);font-family:var(--etq-mono);font-weight:500}
+/* barra por tienda en la columna de diferencia: longitud = precio / precio más alto */
+.kt-sheet tr[style] td:nth-child(5)::after{content:"";display:block;height:6px;margin-top:5px;width:var(--w);margin-left:auto;background:var(--color-line)}
+.kt-sheet tr.kt-win[style] td:nth-child(5)::after{background:var(--color-accent)}
+
+/* ——— 5. Mensajes vacíos, 404 y sin resultados ——— */
+.etq-vacio::before,.lst-empty::before,.etq-sin::before{content:"";display:block;width:88px;height:88px;margin:0 0 14px;background:url(iconos/simbolo-etiqueta.svg) center/contain no-repeat;animation:etq-cae .6s ease-out}
+.etq-sin::before{width:56px;height:56px;margin:4px 0 10px}
+@keyframes etq-cae{0%{transform:rotate(-8deg)}35%{transform:rotate(6deg)}70%{transform:rotate(-3deg)}100%{transform:none}}
+
+@media (prefers-reduced-motion:reduce){.etq.se-mueve,#bag b.se-mueve,.etq-vacio::before,.lst-empty::before,.etq-sin::before{animation:none}}
+
+/* Gris de precio tachado y pies de foto: #8a968f daba 2,9:1 sobre marfil; pasa a texto secundario (6,3:1) */
+.kt td s,.kt-sheet s,.kt-photo figcaption{color:var(--color-ink-soft)}
