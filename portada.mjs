@@ -1,6 +1,6 @@
 // Portada (index.html) con datos reales de katalog/katalog.json. HTML estático: sin JS para el contenido.
 // pages.mjs la envuelve con la misma cabecera y pie que el resto de páginas (frame, profundidad 0).
-import { KATALOG as D, RUTA, ikona, JEDN, tiraLogos } from './katalog.mjs'
+import { KATALOG as D, RUTA, ikona, JEDN, tiraLogos, MDD } from './katalog.mjs'
 import { indiceBuscador } from './buscador.mjs'
 import catalog from './data.js'
 // Solo cadenas cuyas promociones salen de la propia cadena (no de apps de reparto, cuyo descuento puede ser de la app).
@@ -113,15 +113,11 @@ function tarjeta(c) {
 }
 
 function marcas() {
-  const filas = []
-  for (const m of D.marki) {
-    const e = Object.entries(m.cadenas).sort((a, b) => a[1][0] - b[1][0])
-    if (e.length < 2 || !e[0][1][3]) continue
-    const n = D.cadenas[e[0][0]].n
-    filas.push(`<li><a href="prix/marques-distributeur/#${m.slug}"><span class="pt-m-nombre">${esc(m.nombre)}</span><span class="pt-m-donde">le moins cher : ${logo(n)}<span>${esc(n)}</span></span><span class="pt-m-precio"><b>${eur(e[0][1][0])}</b><span>/${JEDN[m.unidad] || m.unidad}</span></span></a></li>`)
-    if (filas.length === 4) break
-  }
-  return filas.join('')
+  // Los cuatro primeros tipos de la comparación de marcas de distribuidor (marques.mjs), con el grupo más barato.
+  return MDD.slice(0, 4).map(t => {
+    const [n, x] = Object.entries(t.fam).sort((a, b) => a[1].jedn - b[1].jedn)[0]
+    return `<li><a href="prix/marques-distributeur/#${t.slug}"><span class="pt-m-nombre">${esc(t.nombre)}</span><span class="pt-m-donde">le moins cher : <span>${esc(n)}</span></span><span class="pt-m-precio"><b>${eur(x.jedn)}</b><span>/${JEDN[t.unidad] || t.unidad}</span></span></a></li>`
+  }).join('')
 }
 
 export function contenidoPortada() {

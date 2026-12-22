@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: 24
       - name: Pruebas
-        run: node test-poradniki.mjs && node test-buscador.mjs && node test-historial.mjs && node test-pages.mjs
+        run: node test-poradniki.mjs && node test-buscador.mjs && node test-historial.mjs && node test-marques.mjs && node test-pages.mjs
       - name: Generar páginas
         run: node build.mjs && touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3

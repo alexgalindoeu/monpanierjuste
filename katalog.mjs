@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import catalog from './data.js'
 import { lokal } from './sections-data.mjs'
 import { cargar as cargarHistorial, historialFicha } from './historial.mjs'
+import { FAMILLES, compararMarques, resumenMarques } from './marques.mjs'
 const { brandIcon } = catalog
 
 // Solo se enlaza la tienda online de la propia cadena; nunca plataformas de reparto (el origen de los precios no se muestra).
@@ -13,6 +14,8 @@ const PLIK = new URL('./katalog/katalog.json', import.meta.url)
 const D = existsSync(PLIK) ? JSON.parse(readFileSync(PLIK, 'utf8')) : null
 // Historial mensual de precios (historial.mjs): gráfico en la ficha cuando hay al menos dos meses.
 const HIST = cargarHistorial()
+// Comparación de marcas de distribuidor por tipo de producto (marques.mjs).
+const MDD = compararMarques(D)
 
 // Datos de Open Food Facts por EAN (katalog/off.json). Opcional: sin el archivo, las fichas salen sin composición.
 const PLIK_OFF = new URL('./katalog/off.json', import.meta.url)
@@ -261,28 +264,30 @@ function strony() {
       <p class="pill-links"><a href="${home}produits/${c.s}/${s.s}/">Tout le rayon ${esc(s.n)} →</a><a href="${home}produits/${c.s}/">${esc(c.n)} →</a></p>` })
   }
 
-  // Marques de distributeur
+  // Marques de distributeur: por tipo de producto, la referencia propia más barata (por unidad) de cada grupo (marques.mjs).
   {
     const home = '../../'
-    const uzyte = [...new Set(D.marki.flatMap(m => Object.keys(m.cadenas).map(Number)))].sort((a, b) => a - b)
-    const wygrane = Object.fromEntries(uzyte.map(k => [k, 0]))
-    D.marki.forEach(m => { const e = Object.entries(m.cadenas); if (e.length > 1) wygrane[e.sort((a, b) => a[1][0] - b[1][0])[0][0]]++ })
-    const ranking = uzyte.slice().sort((a, b) => wygrane[b] - wygrane[a])
+    const { grupos, r } = resumenMarques(MDD)
+    const ranking = grupos.slice().sort((a, b) => r[b].gana - r[a].gana || r[a].ecart - r[b].ecart)
+    const fam = n => FAMILLES.find(f => f.n === n)
+    const ausentes = FAMILLES.filter(f => !grupos.includes(f.n)).map(f => f.n)
+    const celda = (t, n, min) => {
+      const x = t.fam[n]
+      if (!x) return '<td class="kt-no">–</td>'
+      return `<td data-s="${esc(n)}"${x.jedn === min ? ' class="kt-best"' : ''}><b>${eur(x.jedn)}</b><small><a href="${home}${RUTA.get(x.p)}">${esc(x.p[0].length > 46 ? x.p[0].slice(0, 45) + '…' : x.p[0])}</a></small><small>${esc(x.p[1] || '')} · ${eur(x.cena)} · ${esc(D.cadenas[x.k].n)}</small></td>`
+    }
     out.push({ path: 'prix/marques-distributeur/', title: 'Marques de distributeur : quelle enseigne est la moins chère', section: 'prix', realne: true, crumbs: [['Prix', 'prix/']],
-      description: 'Comparaison des marques de distributeur des supermarchés : prix au kilo, au litre ou à la pièce des produits de base.',
+      description: MDD.length ? `Marques de distributeur comparées sur ${liczba(MDD.length, 'type de produit', 'types de produits')} : ${grupos.join(', ')}. Prix au kilo, au litre ou à la pièce.` : 'Comparaison des marques de distributeur des supermarchés : prix au kilo, au litre ou à la pièce des produits de base.',
+      noindex: !MDD.length,
       html: `<h1>Marques de distributeur : où est-ce le moins cher</h1>
-      <p class="lede">Pour chaque produit de base, nous retenons l’équivalent le moins cher en marque de distributeur de chaque enseigne. Une case vide signifie qu’aucun relevé de notre sélection ne correspond à cette enseigne.</p>
-      ${D.marki.length ? `<h2>Qui gagne le plus souvent</h2><ol class="kt-rank">${ranking.map(k => `<li>${brandIcon(D.cadenas[k].n, home)}<b>${esc(D.cadenas[k].n)}</b> <span>la moins chère pour ${liczba(wygrane[k], 'produit', 'produits')}</span></li>`).join('')}</ol>
-      <h2>Prix à l’unité</h2>
-      <div class="kt-wrap"><table class="kt kt-mw"><thead><tr><th scope="col">Produit</th>${uzyte.map(k => `<th scope="col">${brandIcon(D.cadenas[k].n, home)}<span>${esc(D.cadenas[k].n)}</span></th>`).join('')}</tr></thead><tbody>
-      ${D.marki.map(m => {
-        const min = Math.min(...Object.values(m.cadenas).map(v => v[0]))
-        return `<tr id="${m.slug}"><th scope="row"><a href="${home}prix/${m.slug}/">${esc(m.nombre)}</a><small>${PAR[m.unidad] || m.unidad}</small></th>${uzyte.map(k => {
-          const v = m.cadenas[k]
-          return v ? `<td data-s="${esc(D.cadenas[k].n)}"${v[0] === min ? ' class="kt-best"' : ''} title="${esc(v[1])} · ${eur(v[2])}">${v[7] == null ? eur(v[0]) : `<a href="${home}magasins/${v[7]}/">${eur(v[0])}</a>`}<small>${esc(v[6])} · ${data(v[5])}</small><small>${esc(v[1].length > 34 ? v[1].slice(0, 33) + '…' : v[1])}</small></td>` : '<td class="kt-no">–</td>'
-        }).join('')}</tr>`
-      }).join('')}</tbody></table></div>
-      <p class="note">Les références peuvent différer. Le tableau compare les prix unitaires observés, sans garantie de disponibilité.</p>` : '<p>La comparaison arrive bientôt.</p>'}${zrodla()}` })
+      <p class="lede">Pour chaque type de produit, nous retenons la référence la moins chère <b>à l’unité</b> parmi les marques propres de chaque groupe : Marque Repère et ses gammes chez E.Leclerc, Auchan, Casino, Aldi, Lidl, Netto… Les gammes bio sont exclues pour comparer des produits équivalents.</p>
+      ${MDD.length ? `<h2>Qui gagne le plus souvent</h2><ol class="kt-rank">${ranking.map(n => `<li><b>${esc(n)}</b> <span>la moins chère pour ${liczba(r[n].gana, 'type', 'types')} sur ${r[n].tipos}${r[n].ecart ? ` · en moyenne ${r[n].ecart}\u00a0% au-dessus de la moins chère` : ''}</span></li>`).join('')}</ol>
+      <h2>Prix à l’unité par type de produit</h2>
+      <div class="kt-wrap"><table class="kt kt-mw"><thead><tr><th scope="col">Type de produit</th>${grupos.map(n => `<th scope="col"><span>${esc(n)}</span><small>${esc(fam(n).marques.slice(0, 3).join(', '))}${fam(n).marques.length > 3 ? '…' : ''}</small></th>`).join('')}</tr></thead><tbody>
+      ${MDD.map(t => { const min = Math.min(...Object.values(t.fam).map(x => x.jedn)); return `<tr id="${t.slug}"><th scope="row">${esc(t.nombre)}<small>${PAR[t.unidad] || t.unidad}</small></th>${grupos.map(n => celda(t, n, min)).join('')}</tr>` }).join('')}</tbody></table></div>
+      <h2>Marques prises en compte</h2><ul>${grupos.map(n => `<li><b>${esc(n)}</b> : ${esc(fam(n).marques.join(', '))} (vendues ${esc(fam(n).cadenas.filter(c => D.cadenas.some(x => x.n === c)).join(', '))})</li>`).join('')}</ul>
+      ${ausentes.length ? `<p class="note">${esc(ausentes.join(', '))} : nous n’avons pas encore de prix relevés pour ces enseignes. Leurs marques apparaîtront ici dès qu’ils seront disponibles.</p>` : ''}
+      <p class="note">Une marque est reconnue par le début du nom du produit, et seulement quand une enseigne de son groupe la vend. Les formats peuvent différer : comparez le prix au kilo ou au litre. Les prix extrêmes (moins de 30\u00a0% ou plus de trois fois le prix médian du type) sont écartés, car il s’agit souvent d’un autre produit ou d’une erreur de relevé.</p>` : '<p>La comparaison arrive bientôt.</p>'}${zrodla()}` })
   }
   return out
 }
@@ -291,4 +296,4 @@ let cache = null
 export const katalogPages = () => (cache ||= strony())
 export const KATALOG_COUNT = D ? katalogPages().length : 0
 // Para la sección «Enseignes» (sections.mjs): datos del catálogo, rutas de las fichas e iconos de categoría.
-export { D as KATALOG, RUTA, ikona, JEDN }
+export { D as KATALOG, RUTA, ikona, JEDN, MDD }
